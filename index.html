@@ -61,6 +61,11 @@ ul{list-style:none;margin:0;padding:0}
 #evs li button b,#culs li button b{color:var(--acc);font-weight:600}
 #evs li button.on,#hers li button.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}
 svg.culon #gpol,svg.culon .lbl{opacity:.45}
+g.kp circle{fill:#b8860b;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}g.kp.on circle{fill:#7a2e1a}
+g.kp text{fill:#fff;stroke:none;text-anchor:middle;font-weight:700;pointer-events:none}g.kp text.kl{fill:var(--ink);text-anchor:start;paint-order:stroke;stroke:light-dark(#fffdf6,#1d2322);stroke-linejoin:round}
+#keys.king button:not(.kk){opacity:.25}#keys button.kk{border-radius:50%;background:#b8860b;color:#fff;font-weight:700;font-size:10px;z-index:1}
+#card p.kev{margin-top:10px;padding:8px 10px;background:color-mix(in srgb,#b8860b 10%,transparent);border-radius:6px}
+#rul button.lk{border:0;background:none;padding:0;min-height:0;font:inherit;font-weight:600;color:var(--acc);text-decoration:underline dotted;cursor:pointer}
 path.cz{fill-opacity:.16;stroke-width:1.5;stroke-dasharray:6 4;stroke-opacity:.8;vector-effect:non-scaling-stroke;cursor:pointer}
 path.cz:hover{fill-opacity:.26}path.cz.on{fill-opacity:.32;stroke-dasharray:none;stroke-width:2.5}
 text.cz-l{font-weight:700;paint-order:stroke;stroke:light-dark(#fffdf6,#1d2322);stroke-linejoin:round;pointer-events:none;letter-spacing:.5px}
@@ -71,12 +76,12 @@ g.cm rect{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}g.cm tex
 .tog label{display:flex;gap:6px;align-items:center;min-height:32px;cursor:pointer}
 .tog input{width:18px;height:18px;accent-color:var(--acc)}
 
-.modes{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.modes button{flex:1;font-weight:600}
+.modes{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.modes button{flex:1 1 28%;font-weight:600}
 .plist{display:grid;gap:6px;margin-top:8px}.plist button{text-align:left;min-height:48px;padding:6px 10px}.plist small{display:block;color:var(--mute);font-size:13px}
 .trip{fill:none;stroke:#7a2e1a;stroke-width:2.4;stroke-dasharray:7 5;pointer-events:none}
 .stop{fill:#7a2e1a;stroke:#fff;stroke-width:1.5;cursor:pointer}.stop.on{fill:var(--acc)}
 .stopn{fill:#fff;font-size:10px;font-weight:600;pointer-events:none;stroke:none!important}
-.quiz #clayer,.quiz #rlayer,.quiz .capg,.quiz .lbl,.quiz .city,.quiz #hlayer,.quiz .ev,.quiz .cap{display:none}
+.quiz #klayer,.quiz #clayer,.quiz #rlayer,.quiz .capg,.quiz .lbl,.quiz .city,.quiz #hlayer,.quiz .ev,.quiz .cap{display:none}
 .qg{fill:#7a2e1a}.qt{fill:var(--acc);stroke:#fff;stroke-width:2}.ql{stroke:var(--ink);stroke-dasharray:4 3;stroke-width:1.5}
 #card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #rul{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}#rul div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:6px;padding:2px 0}#rul span:first-child{color:var(--mute)}#rul b{font-weight:600}#rul small{color:var(--mute)}
@@ -180,7 +185,7 @@ input[type=range]{touch-action:pan-y}
  <h2 id="eraH"></h2>
  <p id="sum"></p>
  <div id="rul" aria-live="polite"></div>
- <div class="modes"><button id="bAsk" data-i="ask" class="ask">AI 问答</button><button id="bTour" data-i="tour">故事导览</button><button id="bPeople" data-i="people">人物行迹</button><button id="bQuiz" data-i="quiz">地名小测验</button></div>
+ <div class="modes"><button id="bAsk" data-i="ask" class="ask">AI 问答</button><button id="bTour" data-i="tour">故事导览</button><button id="bPeople" data-i="people">人物行迹</button><button id="bQuiz" data-i="quiz">地名小测验</button><button id="bKing" data-i="bKing" data-kall="1">十王大事</button></div>
  <div id="card" aria-live="polite"></div>
  <div class="tog">
   <label><input type="checkbox" id="tHer" checked><span data-i="tHer">世界遗产与遗址</span></label>
@@ -487,7 +492,7 @@ function render(force){
  const kd=KEY.find(x=>x[0]===year);$('keyT').textContent=kd?T(kd[1]):'';
  $('be').textContent=year>0?({zh:'佛历',en:'BE ',th:'พ.ศ. '}[LANG])+(year+543):'';
  const rl=RUL.map(l=>{const r=l[1].find(x=>year>=x[0]&&(year<x[1]||(x[0]===x[1]&&year===x[0])));return r?[l[0],r]:null}).filter(Boolean);
- $('rul').innerHTML=rl.length?'<div><span>'+U('rul')+'</span><span></span></div>'+rl.map(([n,r])=>`<div><span>${esc(T(n))}</span><span><b>${esc(T(r[2]))}</b> <small>${r[0]}–${r[1]>2026?U('now'):r[1]}${r[3]?' · '+esc(T(r[3])):''}</small></span></div>`).join('')+srcHtml(['kings',...(rl.some(x=>x[0]==='缅甸')?['bur']:[]),...(rl.some(x=>x[0]==='澜沧')?['lao']:[]),...(rl.some(x=>x[0]==='兰纳')?['ln']:[]),...(rl.some(x=>x[0]==='吴哥')?['khm']:[])]):'';
+ $('rul').innerHTML=rl.length?'<div><span>'+U('rul')+'</span><span></span></div>'+rl.map(([n,r])=>`<div><span>${esc(T(n))}</span><span>${n==='曼谷'?`<button class="lk" data-king="${RUL.find(x=>x[0]==='曼谷')[1].indexOf(r)+1}">${esc(T(r[2]))}</button>`:`<b>${esc(T(r[2]))}</b>`} <small>${r[0]}–${r[1]>2026?U('now'):r[1]}${r[3]?' · '+esc(T(r[3])):''}</small></span></div>`).join('')+srcHtml(['kings',...(rl.some(x=>x[0]==='缅甸')?['bur']:[]),...(rl.some(x=>x[0]==='澜沧')?['lao']:[]),...(rl.some(x=>x[0]==='兰纳')?['ln']:[]),...(rl.some(x=>x[0]==='吴哥')?['khm']:[])]):'';
  $('yr').textContent=yrL(year);
  gCity.style('display',$('tCap').checked?null:'none');
  const caps=$('tCap').checked?CAP.filter(c=>year>=c[3]&&year<c[4]):[];
@@ -508,7 +513,7 @@ function scaleMarks(){
  gLab.selectAll('text').style('stroke-width',3*s);
  gEv.selectAll('circle').attr('r',d=>(sel&&sel[0]==='e'&&EV[sel[1]]===d?9:6)*s);
  gHer.selectAll('path').attr('d',function(){const x=+this.dataset.x,y=+this.dataset.y,r=6*s;return `M${x},${y-r}L${x+r},${y}L${x},${y+r}L${x-r},${y}Z`});
- if(typeof scaleRoutes==='function')scaleRoutes();if(typeof scaleCulture==='function')scaleCulture();
+ if(typeof scaleRoutes==='function')scaleRoutes();if(typeof scaleCulture==='function')scaleCulture();if(typeof scaleKing==='function')scaleKing();
 }
 function hi(n){gPol.classed('dim',!!n);gPol.selectAll('g.era .pol').classed('hi',d=>d.properties.name===n);document.querySelectorAll('#pols li').forEach(l=>l.classList.toggle('hi',l.dataset.n===n))}
 function focusPol(n){const fs=curF.filter(f=>f.properties.name===n);if(!fs.length)return;const b=path.bounds({type:'FeatureCollection',features:fs}),r=$('mapwrap').getBoundingClientRect(),s=Math.max(1,Math.min(6,.8/Math.max((b[1][0]-b[0][0])/r.width,(b[1][1]-b[0][1])/r.height)));svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(r.width/2,r.height/2).scale(s).translate(-(b[0][0]+b[1][0])/2,-(b[0][1]+b[1][1])/2));showPol(fs[0].properties)}
@@ -517,7 +522,7 @@ function jump(y){stop();year=y;sl.value=yearToPos(y);render();saveHash()}
 let cityOpen=null;
 function showCity(n){const c=CITY.find(x=>x[0]===n);if(!c||quiz)return;endTrip();cityOpen=n;sel=null;saveHash();const capNow=CAP.filter(x=>x[0].startsWith(n)&&year>=x[3]&&year<x[4]).length;card(`<small>${U('cityH')}${capNow?' · '+U('capNow'):''}</small><b>${esc(T(c[0]))}</b>${fbTag()}<ul class="tl">${c[3].map(e=>`<li><button data-jy="${e[0]}" class="${year>=e[0]&&(c[3].find(z=>z[0]>e[0])?.[0]??9999)>year?'now':''}"><b>${esc(T(e[1]))}</b><span>${esc(e[2])}</span></button></li>`).join('')}</ul><p style="font-size:13px;color:var(--mute)">${U('cityTip')}</p>${srcHtml(srcOf(c[3].map(e=>e[2]).join('')+c[0]))}`)}
 let placeOpen=null,placeCard=false;
-function card(h){if(!placeCard)placeOpen=null;if(typeof tour!=='undefined'&&tour&&!tourCard)endTour();const c=$('card');c.innerHTML='<span class="grab" aria-hidden="true"></span><button class="x" aria-label="'+U('close')+'">×</button>'+h;c.classList.add('on');if(c.scrollIntoView&&ERA.length&&!(window.matchMedia&&matchMedia('(max-width:700px)').matches)){const r=c.getBoundingClientRect(),a=c.closest('aside');if(a&&(r.top<a.getBoundingClientRect().top||r.top>innerHeight-80))c.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function card(h){if(!placeCard)placeOpen=null;if(typeof tour!=='undefined'&&tour&&!tourCard)endTour();const c=$('card');c.innerHTML='<span class="grab" aria-hidden="true"></span><button class="x" aria-label="'+U('close')+'">×</button>'+h;c.classList.add('on');if(typeof kingOpen!=='undefined'&&kingOpen&&!h.includes('data-kopen')){kingOpen=null;gKing.selectAll('*').remove();drawKingKeys()}if(c.scrollIntoView&&ERA.length&&!(window.matchMedia&&matchMedia('(max-width:700px)').matches)){const r=c.getBoundingClientRect(),a=c.closest('aside');if(a&&(r.top<a.getBoundingClientRect().top||r.top>innerHeight-80))c.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function showEv(n,j){const x=EV[n];if(j&&(x[0]<ERA[cur].a||x[0]>=ERA[cur].b||x[0]!==year))jump(x[0]);sel=['e',n];cityOpen=null;endTrip();saveHash();card(`<small>${esc(T(x[1]))}</small><b>${esc(T(x[2]))}</b>${x[5]?`<p>${esc(T(x[5]))}</p>`:''}${quoHtml(x[0])}${srcHtml([...srcOf(x[2]+x[5]),...QUO.filter(q=>q[0]===x[0]).map(q=>q[2])])}`);mark('#evs [data-ev]','ev',n);scaleMarks()}
 function showHer(n){const h=HER[n];sel=['h',n];cityOpen=null;endTrip();saveHash();card(`<small>${h[5]?U('whsY',{y:h[5]}):U('sig')}</small><b>${esc(T(h[0]))}</b>${fbTag()}<p>${esc(h[6])}</p>${srcHtml(h[0].includes('洛坤')?['whs','prd']:h[5]?['whs','doc']:['doc','th'])}`);mark('#hers [data-h]','h',n)}
 function showPol(p){sel=null;cityOpen=null;endTrip();saveHash();card(`<small>${esc(T(ERA[cur].title))}</small><b>${esc(T(p.name))}</b>${p.v?`<p>${esc(U('vasP',{v:T(p.v)}))}</p>`:''}<p style="font-size:13px;color:var(--mute)">${U('polNote')}</p>${srcHtml(['doc',...srcOf(p.name)])}`)}
@@ -569,7 +574,7 @@ document.addEventListener('click',e=>{
 const sl=$('sl');
 sl.addEventListener('change',()=>saveHash());
 sl.addEventListener('input',()=>{stop();const v=+sl.value,k2=KEY.find(x=>Math.abs(yearToPos(x[0])-v)<=2);if(k2){year=k2[0];sl.value=yearToPos(year)}else year=posToYear(v).y;render()});
-function drawKeys(){const a=sl.getBoundingClientRect(),b=$('keys').getBoundingClientRect(),x0=a.left-b.left,w=a.width;$('keys').innerHTML=KEY.map(x=>`<button data-ky="${x[0]}" data-t="${x[0]} ${esc(T(x[1]))}" aria-label="${x[0]} ${esc(T(x[1]))}" style="left:${x0+(yearToPos(x[0]))/(+sl.max)*(w-16)+8}px">▼</button>`).join('')}
+function drawKeys(){const a=sl.getBoundingClientRect(),b=$('keys').getBoundingClientRect(),x0=a.left-b.left,w=a.width;$('keys').innerHTML=KEY.map(x=>`<button data-ky="${x[0]}" data-t="${x[0]} ${esc(T(x[1]))}" aria-label="${x[0]} ${esc(T(x[1]))}" style="left:${x0+(yearToPos(x[0]))/(+sl.max)*(w-16)+8}px">▼</button>`).join('');if(typeof drawKingKeys==='function')drawKingKeys()}
 $('keys').addEventListener('click',e=>{const b=e.target.closest('[data-ky]');if(b)jump(+b.dataset.ky)});
 let hashT=0,applying=false;
 function saveHash(){if(applying||timer||tripT)return;clearTimeout(hashT);hashT=setTimeout(()=>{const h='#y'+(year<0?'bc'+(-year):year)+(cityOpen&&SLUG[cityOpen]?'-'+SLUG[cityOpen]:'');if(location.hash!==h)try{history.replaceState(null,'',h)}catch(e){}},300)}
@@ -707,7 +712,7 @@ cardEl.addEventListener('click',e=>{
  if(e.target.closest('.x')){closeCard();return}
  const c=e.target.closest('[data-gc]');if(c){showCity(c.dataset.gc);return}
  const y=e.target.closest('[data-gy]');if(y){jump(+y.dataset.gy);return}});
-function closeCard(){placeOpen=null;if(quiz)endQuiz();endTrip();cardEl.classList.remove('on');sel=null;cityOpen=null;rSel=null;gFind.selectAll('*').remove();saveHash();render()}
+function closeCard(){placeOpen=null;if(kingOpen){kingOpen=null;gKing.selectAll('*').remove();drawKingKeys()}if(quiz)endQuiz();endTrip();cardEl.classList.remove('on');sel=null;cityOpen=null;rSel=null;gFind.selectAll('*').remove();saveHash();render()}
 const mob=matchMedia('(max-width:700px)');
 function placeSheet(){if(!mob.matches){cardEl.style.bottom='';cardEl.style.maxHeight='';return}
  const r=$('tl').getBoundingClientRect(),H=innerHeight;
@@ -941,6 +946,7 @@ function buildKB(){const D=[];const add=(t,y,p,pl,kind)=>D.push({id:'d'+D.length
  ROUTES.forEach(r=>add(`${r.n}（${r.t}）：${r.d}`,r.da<0?null:Math.max(r.da,0),null,null,'路线'));
  TOURS.forEach(t=>t.s.forEach(s=>add(`${t.n[0]}·${s[3][0]}（${s[0]}）：${s[4][0]}`,s[0],s[1],null,'导览')));
  QUO.forEach(q=>add(`${q[3]}：${q[1]}`,q[0],null,null,'史籍'));
+ if(typeof KINGS!=='undefined')KINGS.forEach(kk=>kk[8].forEach(e=>add(`${kk[1]}（${kk[4]}–${kk[5]>2026?'今':kk[5]}在位）·${e[1]}·${e[2]}：${e[7]}`,e[0],e[5]==null?null:[e[6],e[5]],e[5]==null?null:e[4],'国王')));
  if(typeof CUL!=='undefined'){CUL.forEach(c=>add(`${c[1]}·${c[4]}${c[6]?'（年代有争议）':''}：${c[5]}`,c[0],[c[8],c[9]],null,'文化'));REG.forEach(r=>add(`${r[1]}——语言：${r[3]}；文字：${r[4]}；饮食：${r[5]}；形成：${r[6]}`,null,r[2],null,'文化'))}
  D.forEach(d=>{d.n=norm(d.t)});return D}
 const STOP=new Set('什么 哪里 哪些 为什么 怎么 怎样 如何 是否 有没有 一个 这个 那个 时候 哪年 哪一年 多少 的 了 吗 呢 是 在 从 到 和 与 及 被 有 谁 何 the of and to in a an is was were did do does what where when who why how which'.split(' '));
@@ -1087,6 +1093,116 @@ function culTimeline(){endTrip();endQuiz();sel=null;cityOpen=null;
 document.addEventListener('click',e=>{const c=e.target.closest('[data-cul]');if(c){showCul(+c.dataset.cul);return}const r=e.target.closest('[data-reg]');if(r){if(!$('tCul').checked){$('tCul').checked=true}showRegion(r.dataset.reg)}});
 $('tCul').onchange=()=>{if(!$('tCul').checked)culSel=null;drawCulture()};
 $('bCulAll').onclick=culTimeline;
+// ==== 曼谷王朝十王大事 ====
+// [世次, 中文名, 英文名, 泰文称号, 在位起, 在位止, 概述, 维基条目, 大事[[年, 日期, 标题, 英文标题, 地点, 纬度, 经度, 说明]]]
+const KINGS=[
+[1,'拉玛一世（昭披耶却克里）','Rama I (Phutthayotfa Chulalok)','รัชกาลที่ 1',1782,1809,'吞武里王朝的大将昭披耶却克里于1782年登基，开创却克里王朝，把都城迁到湄南河东岸，命名为拉达那哥欣（曼谷）。在位期间击退缅甸的“九军之战”，重编法典和佛经，奠定了曼谷王朝的制度基础。','Phutthayotfa_Chulalok',[
+ [1782,'1782年4月6日','登基，开创却克里王朝','Accession; Chakri dynasty founded','吞武里',13.72,100.48,'昭披耶却克里于1782年4月6日即位，同年把都城从湄南河西岸的吞武里迁到东岸，称拉达那哥欣，即今天的曼谷。'],
+ [1785,'1785年2月28日','玉佛供奉于玉佛寺','Emerald Buddha installed at Wat Phra Kaew','曼谷大王宫',13.751,100.492,'1779年他率军攻下万象，把玉佛带回暹罗。1785年2月28日（泰国艺术厅考订；旧说多作1784年3月22日），玉佛移入大王宫内玉佛寺的大殿供奉至今。'],
+ [1785,'1785–1786','九军之战','Nine Armies War','北碧（拉牙）',14.10,99.45,'缅甸贡榜王朝分九路大军进攻暹罗，北至南邦、彼世洛，南至普吉、宋卡。暹罗主力在北碧一带击退缅军，1786年又在三塔关以南的他丁登再胜。'],
+ [1788,'1788','结集校订三藏','Tipitaka council','曼谷',13.75,100.49,'召集僧团校订巴利文三藏，整理阿瑜陀耶陷落后散佚的佛经。'],
+ [1805,'1805','颁布《三印法典》','Three Seals Law','曼谷',13.75,100.49,'把阿瑜陀耶时代残存的法律重新编订，盖上三枚官印颁行，沿用到拉玛五世的司法改革。'],
+ [1809,'1809年9月7日','驾崩','Death','曼谷',13.75,100.49,'1809年9月7日在曼谷去世，部分骨灰安放在卧佛寺（菩提寺）的佛像之下。']]],
+[2,'拉玛二世（帕佛陀勒拉纳帕莱）','Rama II (Phutthaloetla Naphalai)','รัชกาลที่ 2',1809,1824,'诗人国王。他在位时社会相对安定，被称为“曼谷王朝文学的黄金时代”，大诗人顺通蒲（著有《帕阿派玛尼》）就是他的宫廷诗人。也在这一时期，暹罗重新与西方接触。','Phutthaloetla_Naphalai',[
+ [1809,'1809','缅军最后一次入侵，攻占他朗','Last Burmese invasion takes Thalang','普吉（他朗）',8.03,98.33,'他即位当年，缅甸军队攻占他朗（今普吉），后被收复。维基百科称这是缅甸最后一次入侵泰国领土。'],
+ [1810,'1810','首次遣使清朝','First mission to the Qing court','北京（不在图上）',null,null,'曼谷王朝第一次向清朝嘉庆皇帝派出使团，延续阿瑜陀耶以来的朝贡贸易。'],
+ [1818,'1818','澳门葡萄牙使团来访','Portuguese mission from Macau','曼谷',13.75,100.49,'澳门葡萄牙总督派使团到曼谷，是阿瑜陀耶时代以后暹罗与西方的第一次正式接触。'],
+ [1820,'1820','第一座西方领事馆','First Western consulate','曼谷',13.735,100.513,'葡萄牙在曼谷设立领事馆，是暹罗的第一座西方领事馆。'],
+ [1822,'1822','英国克劳福德使团','Crawfurd mission','曼谷',13.75,100.49,'英国东印度公司派约翰·克劳福德来曼谷商谈通商，是英国与暹罗重新接触的开始，但没有达成条约。'],
+ [1824,'1824年7月21日','驾崩','Death','曼谷',13.75,100.49,'1824年7月21日去世，同日由庶兄继位，即拉玛三世。']]],
+[3,'拉玛三世（帕囊诰）','Rama III (Nangklao)','รัชกาลที่ 3',1824,1851,'他擅长商贸，与中国的帆船贸易在他在位时十分兴盛。对外签订了第一份与西方的条约，对内重修了五十多座寺庙，又在老挝、柬埔寨与越南长期争夺。','Nangklao',[
+ [1826,'1826','与英国签订《伯尼条约》','Burney Treaty with Britain','曼谷',13.75,100.49,'英国使节亨利·伯尼1825年来到曼谷，次年签约。这是曼谷王朝与西方的第一份条约，目标是降低外国船只的税负。'],
+ [1827,'1827–1828','平定昭阿努起兵，摧毁万象','Anouvong rebellion; Vientiane destroyed','万象',17.97,102.61,'1826年起，万象王昭阿努起兵攻到呵叻。暹罗反击后，拉玛三世下令彻底摧毁万象城，大批老挝人被迁往呵叻高原和湄南河平原。昭阿努1829年死于曼谷狱中。'],
+ [1833,'1833年3月20日','与美国签订友好通商条约','Treaty of Amity and Commerce with the US','曼谷',13.75,100.49,'美国使节埃德蒙·罗伯茨来访签约，是美国与亚洲国家签订的最早条约之一，经修订至今仍然有效。'],
+ [1831,'1831–1834','暹越战争','Siamese–Vietnamese War','金边',11.56,104.92,'暹罗与越南阮朝争夺柬埔寨，1831–1834年和1841–1845年两次交战。1847年双方议和，共同扶立安东为柬埔寨国王。'],
+ [1839,'1838–1839','吉打起事后分为四部','Kedah divided after revolt','吉打',6.12,100.37,'马来属国吉打（赛武里）1838年起事，平定后于1839年被分为四个自治部分。'],
+ [1851,'1851年4月2日','驾崩','Death','曼谷',13.75,100.49,'1851年4月2日去世，未指定继承人，由出家多年的弟弟蒙固继位。']]],
+[4,'拉玛四世（蒙固）','Rama IV (Mongkut)','รัชกาลที่ 4',1851,1868,'登基前出家二十七年，精通巴利文、拉丁文和英文，创立法宗派。即位后签订《宝宁条约》，打开国门，推行货币、历法和科学，被称为“泰国科学之父”。','Mongkut',[
+ [1836,'1824–1851','出家，创立法宗派','Monkhood; Dhammayuttika founded','曼谷（威差耶寺）',13.760,100.500,'1824年出家，1835年开始推动佛教改革，后来发展为法宗派；1836年起任威差耶寺（Wat Bowonniwet）首任住持。'],
+ [1851,'1851年5月15日','加冕','Coronation','曼谷大王宫',13.751,100.492,'1851年4月2日即位，5月15日加冕。'],
+ [1855,'1855年4月18日','签订《宝宁条约》','Bowring Treaty','曼谷（吞武里）',13.73,100.49,'与英国香港总督宝宁签约：进口税定为3%，英国人享有领事裁判权，鸦片可合法进口。暹罗从此纳入世界市场，大米出口迅速增长，其他西方国家随后也签了类似条约。'],
+ [1860,'1860','发行近代货币','Modern coinage introduced','曼谷',13.75,100.49,'开始铸造近代机制硬币，取代传统的子弹币。'],
+ [1862,'1862','聘请安娜·李奥诺文斯','Anna Leonowens hired','曼谷',13.75,100.49,'经新加坡侨商陈金钟推荐，聘请安娜为宫廷子女的英文教师。后来以她为原型的小说和电影与史实出入很大。'],
+ [1868,'1868年8月18日','预测日全食，在瓦戈观测','Predicts solar eclipse at Wakor','巴蜀府瓦戈村',11.70,99.75,'他亲自推算并到华欣以南的瓦戈村观测1868年8月18日的日全食，结果与推算一致。但他在当地染上疟疾，六周后于10月1日在曼谷去世。']]],
+[5,'拉玛五世（朱拉隆功）','Rama V (Chulalongkorn)','รัชกาลที่ 5',1868,1910,'在位四十二年，推行全面改革：废除奴隶制和跪拜礼，设立各部，修铁路、办学校，建立中央集权的府治制度。同时在英法夹击下割让大片属地，保住了暹罗的独立。','Chulalongkorn',[
+ [1871,'1871','出访新加坡和爪哇','Visits Singapore and Java','新加坡',1.29,103.85,'即位后首次出国考察殖民地的行政和城市建设，1872年又访问英属印度。'],
+ [1873,'1873','亲政加冕；废除跪拜礼','Second coronation; prostration abolished','曼谷大王宫',13.751,100.492,'1873年11月16日第二次加冕，开始亲政，同年宣布觐见时不必再匍匐跪拜。'],
+ [1874,'1874','开始逐步废除奴隶制','Gradual abolition of slavery begins','曼谷',13.75,100.49,'1874年的法令规定1867年以后出生的家奴降低赎身价，满21岁即获自由。1905年《废奴法》彻底废除了各种形式的奴隶制。'],
+ [1892,'1892','设立平等的各部','Ministries reorganised','曼谷',13.75,100.49,'1888年开始设部，1892年改为十二个地位平等的部，是近代政府的开端。1897年起推行府（monthon）制，把各地纳入中央管理。'],
+ [1893,'1893','法暹危机（北榄事件）','Franco-Siamese crisis (Paknam incident)','北榄（帕府）',13.58,100.58,'法国炮舰闯入湄南河口，随后发出最后通牒。暹罗被迫割让湄公河东岸的老挝，法军占领尖竹汶，直到1904年才撤走。'],
+ [1896,'1896年3月26日','第一条国营铁路通车','First state railway opens','大城（阿瑜陀耶）',14.35,100.57,'曼谷至阿瑜陀耶段通车，是暹罗国营铁路的第一段，1901年延伸到呵叻。'],
+ [1897,'1897','首次出访欧洲','First European tour','欧洲（不在图上）',null,null,'成为第一位访问欧洲的暹罗君主，访问英国、瑞典、西班牙、葡萄牙等国；1907年再访欧洲。'],
+ [1905,'1905','《废奴法》与《兵役法》','Slave Abolition Act and Conscription Act','曼谷',13.75,100.49,'奴隶制在法律上彻底废除，同年实行征兵制。'],
+ [1909,'1909','《英暹条约》','Anglo-Siamese Treaty','曼谷',13.75,100.49,'把吉打、吉兰丹、丁加奴、玻璃市四个马来属邦划归英国势力范围，换取英国放弃部分领事裁判权和借款修铁路。南部国界大致定型。'],
+ [1910,'1910年10月23日','驾崩','Death','曼谷',13.75,100.49,'1910年10月23日去世，这一天后来成为泰国的“朱拉隆功纪念日”。']]],
+[6,'拉玛六世（瓦栖拉兀）','Rama VI (Vajiravudh)','รัชกาลที่ 6',1910,1925,'留学英国的剧作家国王，大力提倡民族主义。推行姓氏、新国旗和佛历，创办朱拉隆功大学，并带领暹罗加入第一次世界大战，为后来废除不平等条约打下基础。','Vajiravudh',[
+ [1911,'1911','组建“野虎团”','Wild Tiger Corps founded','曼谷',13.75,100.49,'组建效忠国王的准军事组织“野虎团”，次年加冕仪式后又有军官密谋政变（1912年宫廷叛乱），被事先揭发。'],
+ [1912,'1912','改用佛历纪年','Buddhist Era calendar adopted','曼谷',13.75,100.49,'自佛历2455年4月1日起，官方纪年改用佛历。'],
+ [1913,'1913','《姓氏法》','Surname Act','曼谷',13.75,100.49,'规定所有泰国人必须有姓氏，国王本人亲自为许多家族赐姓。'],
+ [1917,'1917年7月22日','对德奥宣战，加入一战','Siam enters World War I','曼谷',13.75,100.49,'暹罗对德国和奥匈帝国宣战，派远征军赴法国。战后以战胜国身份参加巴黎和会。'],
+ [1917,'1917年9月28日','启用红白蓝三色旗','Tricolour flag adopted','曼谷',13.75,100.49,'把白象旗改为红白蓝三色旗，红色代表民族，白色代表宗教，蓝色代表国王。'],
+ [1917,'1917','创办朱拉隆功大学','Chulalongkorn University founded','曼谷',13.738,100.532,'暹罗第一所大学，以其父王命名。'],
+ [1922,'1922年1月1日','北方铁路通到清迈','Northern railway reaches Chiang Mai','清迈',18.79,98.99,'北方铁路全线通车，清迈与曼谷的交通从几周缩短到一天多。'],
+ [1925,'1925年11月26日','驾崩','Death','曼谷',13.75,100.49,'1925年11月26日去世。同年他把伦披尼公园捐给公众。']]],
+[7,'拉玛七世（巴差提步）','Rama VII (Prajadhipok)','รัชกาลที่ 7',1925,1935,'在位期间遭遇世界经济大萧条，1932年的革命使暹罗从君主专制变为君主立宪制。后来他与政府意见不合，在英国退位，是唯一退位的却克里王朝国王。','Prajadhipok',[
+ [1926,'1926年2月25日','加冕','Coronation','曼谷大王宫',13.751,100.492,'1925年11月26日即位，次年2月25日加冕。'],
+ [1932,'1932年4月6日','拍抛佛祖纪念桥落成','Memorial Bridge opens','曼谷',13.739,100.497,'为纪念曼谷建都和却克里王朝150周年修建的第一座横跨湄南河的大桥。'],
+ [1932,'1932年6月24日','立宪革命','Siamese revolution of 1932','曼谷',13.757,100.502,'民党在曼谷发动几乎不流血的政变，结束君主专制。国王当时在华欣的忘忧宫，6月26日回到曼谷，接受君主立宪。同年12月10日颁布第一部永久宪法。'],
+ [1932,'1932年6月','革命时国王在华欣','King at Hua Hin during the revolution','华欣（忘忧宫）',12.58,99.96,'政变当天国王在华欣的忘忧宫（Klai Kangwon）度假。'],
+ [1933,'1933年10月','波汶勒德叛乱','Boworadet Rebellion','廊曼机场',13.91,100.60,'保皇派亲王波汶勒德起兵占领廊曼机场，进逼曼谷，被政府军击败。'],
+ [1935,'1935年3月2日','在英国退位','Abdication in England','英国（不在图上）',null,null,'因与政府在权力问题上的分歧，在英国宣布退位，1941年在英国去世。']]],
+[8,'拉玛八世（阿南塔·玛希敦）','Rama VIII (Ananda Mahidol)','รัชกาลที่ 8',1935,1946,'九岁即位，大部分时间在瑞士洛桑读书，由摄政代行职权。在位期间国名改为“泰国”，日本进驻，二战结束。1946年在大王宫寝宫中弹身亡，年仅二十岁。','Ananda_Mahidol',[
+ [1935,'1935年3月2日','被国会推举为国王','Elected king by the National Assembly','瑞士洛桑（不在图上）',null,null,'拉玛七世退位当天，国会推举年仅九岁的阿南塔继位，因他在瑞士读书，由摄政王代行职权。'],
+ [1938,'1938','首次以国王身份回国','First visit home as king','曼谷',13.75,100.49,'十三岁时第一次以国王身份回到暹罗。'],
+ [1939,'1939年6月23日','国名改为“泰国”','Country renamed Thailand','曼谷',13.75,100.49,'銮披汶政府把国名从“暹罗”改为“泰国”。1945年9月7日曾一度改回暹罗，1949年起再定为泰国。'],
+ [1941,'1941年12月8日','日军进入泰国','Japanese invasion','宋卡',7.20,100.60,'日军在泰国南部沿海登陆，激战约五小时后停火。次年1月泰国与日本结盟。'],
+ [1945,'1945年12月','二战后回国','Returns after the war','曼谷',13.75,100.49,'取得法律学位后第二次回国。'],
+ [1946,'1946年6月9日','在大王宫寝宫中弹身亡','Found shot dead in the Grand Palace','曼谷大王宫',13.751,100.492,'被发现在大王宫寝宫中弹身亡，年仅二十岁。死因长期存在争议，1955年三名侍从被处决。']]],
+[9,'拉玛九世（普密蓬·阿杜德）','Rama IX (Bhumibol Adulyadej)','รัชกาลที่ 9',1946,2016,'在位七十年，是泰国历史上在位最久的君主。他推行大量农村发展的“皇家计划”，并在1973年和1992年的政治危机中出面调停，成为泰国社会的精神象征。','Bhumibol_Adulyadej',[
+ [1946,'1946年6月9日','继承王位','Accession','曼谷大王宫',13.751,100.492,'兄长阿南塔去世当天继位，随后回瑞士完成学业。'],
+ [1950,'1950年5月5日','加冕','Coronation','曼谷大王宫',13.751,100.492,'一周前（4月28日）在洛桑与诗丽吉成婚，5月5日在大王宫加冕。'],
+ [1956,'1956年10月–11月','短期出家','Ordained as a monk','曼谷（威差耶寺）',13.760,100.500,'1956年10月22日至11月5日在威差耶寺短期出家。'],
+ [1969,'1969','开创“皇家计划”','Royal Project begins','清迈素贴山（Doi Pui）',18.81,98.89,'访问种植罂粟的山民村落后，开始在北部山区推广桃、咖啡、温带蔬果等替代作物，改善山民生活。'],
+ [1973,'1973年10月14日','“十·一四”学生运动','14 October 1973 uprising','曼谷（民主纪念碑）',13.757,100.502,'数十万学生和民众在拉差当能路示威。10月14日国王任命讪耶为总理，宣布他侬军政府辞职，他侬等人出国。'],
+ [1992,'1992年5月20日','“黑色五月”召见对立双方','Black May: televised audience','曼谷',13.75,100.49,'5月17日起的示威遭到镇压。5月20日晚，电视播出国王召见总理素金达和示威领袖占隆，要求双方停止对抗，24日素金达辞职。'],
+ [2006,'2006年6月','登基六十周年','Diamond Jubilee','曼谷（湄南河）',13.75,100.49,'举行登基六十周年庆典，6月12日在湄南河上举行皇家御船巡游。'],
+ [2016,'2016年10月13日','驾崩','Death','曼谷（诗里拉医院）',13.758,100.486,'在曼谷诗里拉医院去世，享年88岁。全国服丧一年，2017年10月26日在王家田广场火化。']]],
+[10,'拉玛十世（玛哈·哇集拉隆功）','Rama X (Vajiralongkorn)','รัชกาลที่ 10',2016,2027,'普密蓬国王之子，1972年被册立为王储。2016年继位，2019年举行加冕大典。2025年访问北京，是第一位访问中国的泰国在位君主。','Vajiralongkorn',[
+ [2016,'2016年10月13日 / 12月1日','继位','Accession','曼谷',13.75,100.49,'在位年份从父王去世的10月13日起算；12月1日正式接受国会邀请，宣告即位。'],
+ [2017,'2017年4月6日','签署新宪法','Signs the 2017 constitution','曼谷（阿南达沙玛空殿）',13.771,100.512,'在“却克里王朝纪念日”于阿南达沙玛空殿签署2017年宪法，宪法草案此前已在2016年公投通过。'],
+ [2017,'2017年10月26日','为父王举行火化大典','Royal cremation of King Bhumibol','曼谷（王家田广场）',13.755,100.493,'在王家田广场为普密蓬国王举行为期五天的火化大典。'],
+ [2019,'2019年5月4–6日','加冕大典','Coronation','曼谷大王宫',13.751,100.492,'5月4日至6日在大王宫举行加冕仪式，并以王家田广场为中心举行庆典。'],
+ [2025,'2025年11月','访问北京','State visit to China','北京（不在图上）',null,null,'2025年11月12日抵达北京，是第一位访问中国的泰国在位君主。']]]
+];
+KINGS.forEach(kk=>kk[8].sort((x,y)=>x[0]-y[0]));
+SRC.bow=['Bowring Treaty（维基百科）','https://en.wikipedia.org/wiki/Bowring_Treaty'];SRC.emb=['Emerald Buddha（维基百科）','https://en.wikipedia.org/wiki/Emerald_Buddha'];SRC.flag=['Flag of Thailand（维基百科）','https://en.wikipedia.org/wiki/Flag_of_Thailand'];SRC.u73=['1973 Thai popular uprising（维基百科）','https://en.wikipedia.org/wiki/1973_Thai_popular_uprising'];SRC.bm=['Black May (1992)（维基百科）','https://en.wikipedia.org/wiki/Black_May_(1992)'];SRC.rp=['Royal Project Foundation（维基百科）','https://en.wikipedia.org/wiki/Royal_Project_Foundation'];SRC.nrl=['Northern Line (Thailand)（维基百科）','https://en.wikipedia.org/wiki/Northern_Line_(Thailand)'];SRC.tnm=['Thai name（维基百科）','https://en.wikipedia.org/wiki/Thai_name'];SRC.chk=['Chakri dynasty（维基百科）','https://en.wikipedia.org/wiki/Chakri_dynasty'];
+KINGS.forEach(kk=>{SRC['k'+kk[0]]=[kk[2].replace(/^Rama [IVX]+ \(|\)$/g,'')+'（维基百科）','https://en.wikipedia.org/wiki/'+kk[7]]});
+const KEXTRA={1:['emb'],4:['bow'],5:['nrl','fsc','terr'],6:['flag','tnm','nrl'],9:['u73','bm','rp']};
+Object.assign(UI,{bKing:['十王大事','Ten Chakri kings','สิบรัชกาล'],kTitle:['曼谷王朝（却克里王朝）十位国王','The ten kings of the Chakri dynasty','สิบรัชกาลแห่งราชวงศ์จักรี'],kPick:['选一位国王，查看他在位时的大事。地图和时间轴会标出每件事的地点和年份。','Pick a king to see the key events of his reign, marked on the map and timeline.','เลือกรัชกาลเพื่อดูเหตุการณ์สำคัญ ซึ่งจะแสดงบนแผนที่และเส้นเวลา'],kReign:['在位 {a}–{b}','Reigned {a}–{b}','ครองราชย์ {a}–{b}'],kAll:['十王列表','All ten kings','ทุกรัชกาล'],kPrev:['‹ 上一位','‹ Previous','‹ ก่อนหน้า'],kNext:['下一位 ›','Next ›','ถัดไป ›'],kOff:['不在地图范围内','outside the map','อยู่นอกแผนที่']});
+Object.assign(TR,Object.fromEntries(KINGS.flatMap(kk=>[[kk[1],[kk[2],kk[3]]],...kk[8].map(e=>[e[2],[e[3],e[3]]])])));
+var gKing=root.append('g').attr('id','klayer');
+var kingOpen=null;
+function kingYears(kk){return LANG==='zh'?`${kk[4]}–${kk[5]>2026?'今':kk[5]}`:`${kk[4]}–${kk[5]>2026?U('now'):kk[5]}`}
+function kingList(){endTrip();endQuiz();sel=null;cityOpen=null;kingOpen=null;drawKing();
+ card(`<i hidden data-kopen="0"></i><small>${U('bKing')}</small><b>${U('kTitle')}</b><p style="font-size:14px;color:var(--mute)">${U('kPick')}</p><div class="plist">${KINGS.map(kk=>`<button data-king="${kk[0]}">${esc(T(kk[1]))}<small>${U('kReign',{a:kk[4],b:kk[5]>2026?U('now'):kk[5]})}</small></button>`).join('')}</div>${srcHtml(['chk','kings'])}`)}
+function showKing(n,ev){const kk=KINGS.find(x=>x[0]===+n);if(!kk)return;endTrip();endQuiz();sel=null;cityOpen=null;kingOpen=kk[0];
+ const E=kk[8];const i=ev==null?-1:+ev;
+ card(`<i hidden data-kopen="${kk[0]}:${i}"></i><small>${U('bKing')} · ${U('kReign',{a:kk[4],b:kk[5]>2026?U('now'):kk[5]})}</small><b>${esc(T(kk[1]))}</b>${fbTag()}<p>${esc(kk[6])}</p><ul class="tl">${E.map((e,j)=>`<li><button data-kev="${kk[0]}:${j}" class="${j===i?'now':''}"><b>${e[0]}</b><span>${esc(T(e[2]))} <small style="color:var(--mute)">· ${esc(e[4])}${e[5]==null?'':''}</small></span></button></li>`).join('')}</ul>${i>=0?`<p class="kev"><b>${esc(E[i][1])}</b>　${esc(E[i][7])}</p>`:''}<div class="row">${kk[0]>1?`<button data-king="${kk[0]-1}">${U('kPrev')}</button>`:''}<button data-kall="1">${U('kAll')}</button>${kk[0]<10?`<button data-king="${kk[0]+1}">${U('kNext')}</button>`:''}</div>${srcHtml(['k'+kk[0],...(KEXTRA[kk[0]]||[]),'chk'])}`);
+ drawKing(i)}
+function drawKing(i){gKing.selectAll('*').remove();drawKingKeys();if(!kingOpen)return;const kk=KINGS.find(x=>x[0]===kingOpen);
+ const pts=kk[8].map((e,j)=>({e,j})).filter(o=>o.e[5]!=null),seen={};
+ pts.forEach(o=>{const key=o.e[5].toFixed(1)+','+o.e[6].toFixed(1),m=seen[key]=(seen[key]??-1)+1;const a=m*Math.PI/3.2,r=m?12+m*2.2:0;o.p=proj([o.e[6],o.e[5]]);o.dx=Math.cos(a)*r;o.dy=Math.sin(a)*r});
+ const g=gKing.selectAll('g').data(pts).join('g').attr('class',o=>'kp'+(o.j===i?' on':'')).style('cursor','pointer').on('click',(ev,o)=>{ev.stopPropagation();showKingEv(kk[0],o.j)});
+ g.append('circle');g.append('text').text(o=>o.j+1);
+ g.filter(o=>o.j===i).append('text').attr('class','kl').text(o=>o.e[0]+' '+T(o.e[2]));
+ g.filter(o=>o.j===i).raise();scaleKing()}
+function scaleKing(){const s=1/k;gKing.selectAll('g.kp').attr('transform',o=>`translate(${o.p[0]+o.dx*s},${o.p[1]+o.dy*s})`);gKing.selectAll('g.kp circle').attr('r',d=>(d.j===undefined?9:9)*s);gKing.selectAll('g.kp text:not(.kl)').style('font-size',10*s+'px').attr('dy',3.5*s);gKing.selectAll('g.kp.on circle').attr('r',12*s);gKing.selectAll('text.kl').style('font-size',13*s+'px').attr('x',15*s).attr('dy',4*s).style('stroke-width',3*s)}
+function drawKingKeys(){const ks=$('keys');if(!ks||!ERA.length)return;ks.querySelectorAll('.kk').forEach(x=>x.remove());ks.classList.toggle('king',!!kingOpen);if(!kingOpen)return;const kk=KINGS.find(x=>x[0]===kingOpen);
+ const a=sl.getBoundingClientRect(),b=ks.getBoundingClientRect(),x0=a.left-b.left,w=a.width;
+ kk[8].forEach((e,j)=>{const bt=document.createElement('button');bt.className='kk';bt.dataset.kev=kk[0]+':'+j;bt.textContent=j+1;bt.dataset.t=e[0]+' '+T(e[2]);bt.setAttribute('aria-label',e[0]+' '+T(e[2]));bt.style.left=(x0+yearToPos(e[0])/(+sl.max)*(w-16)+8)+'px';ks.appendChild(bt)})}
+function showKingEv(n,j){const kk=KINGS.find(x=>x[0]===+n),e=kk&&kk[8][j];if(!e)return;jump(e[0]);showKing(n,j);
+ if(e[5]!=null){const p=proj([e[6],e[5]]),r=$('mapwrap').getBoundingClientRect(),sc=Math.max(k,2.2);svg.transition().duration(700).call(zoom.transform,d3.zoomIdentity.translate(r.width/2,r.height*(mob.matches?.28:.5)).scale(sc).translate(-p[0],-p[1]))}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-king]');if(a){showKing(a.dataset.king);return}const v=e.target.closest('[data-kev]');if(v){const [n,j]=v.dataset.kev.split(':');showKingEv(n,+j);return}if(e.target.closest('[data-kall]'))kingList()});
 // 语言切换
 function applyStatic(){document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;
  document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=U(el.dataset.i)});
@@ -1097,7 +1213,8 @@ function applyStatic(){document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;
 function buildTicks(){$('ticks').innerHTML=ERA.map((e,i)=>`<button style="left:${(i*W+W/2)/(ERA.length*W)*100}%" data-i="${i}">${e.a<0?U('pre'):e.a}</button>`).join('')}
 function setLang(l){if(l===LANG)return;LANG=l;try{localStorage.setItem('thmap-lang',l)}catch(e){}applyStatic();if(!ERA.length)return;buildTicks();gCap.selectAll('*').remove();draw();
  const co=$('card').classList.contains('on')&&$('card').querySelector('[data-culopen]');
- if(co){const [t,v]=co.dataset.culopen.split(':');t==='c'?showCul(+v):t==='r'?showRegion(v):culTimeline()}else if(tour)tourStep(tour.i);else if(cityOpen)showCity(cityOpen);else if(sel&&sel[0]==='e')showEv(sel[1]);else if(sel&&sel[0]==='h')showHer(sel[1]);else if(rSel)showRoute(rSel);else if(placeOpen!=null)showPlace(placeOpen);else if($('card').classList.contains('on')&&!quiz&&!trip)closeCard()}
+ const ko=$('card').classList.contains('on')&&$('card').querySelector('[data-kopen]');
+ if(ko){const [n,j]=ko.dataset.kopen.split(':');+n?showKing(n,j==null||+j<0?null:+j):kingList()}else if(co){const [t,v]=co.dataset.culopen.split(':');t==='c'?showCul(+v):t==='r'?showRegion(v):culTimeline()}else if(tour)tourStep(tour.i);else if(cityOpen)showCity(cityOpen);else if(sel&&sel[0]==='e')showEv(sel[1]);else if(sel&&sel[0]==='h')showHer(sel[1]);else if(rSel)showRoute(rSel);else if(placeOpen!=null)showPlace(placeOpen);else if($('card').classList.contains('on')&&!quiz&&!trip)closeCard()}
 $('lang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)setLang(b.dataset.l)});
 applyStatic();
 
