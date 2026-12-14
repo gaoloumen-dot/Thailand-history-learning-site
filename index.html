@@ -149,6 +149,13 @@ input[type=range]{touch-action:pan-y}
 #card .row button[disabled]{opacity:.4;cursor:default}
 .modes button{min-width:0;padding:0 8px}
 @media(max-width:700px){#lang{order:3}#lang button{min-height:32px;padding:0 10px}.srch{order:4}}
+.modes button.ask{background:var(--band);color:#f3efe6;border-color:var(--band)}
+.askf{display:flex;gap:8px;margin-top:10px}.askf input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.askf button{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600;min-width:64px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{min-height:32px;font-size:13px;border-radius:16px;padding:0 10px;color:var(--mute)}
+#askA .ans{font-size:15px;line-height:1.7;white-space:pre-wrap;margin-top:10px}
+#askA .loc{margin:6px 0 0;padding-left:18px;list-style:disc;font-size:14px}#askA .loc li{margin:4px 0}
+.find-l{fill:var(--acc);font-weight:700;paint-order:stroke;stroke:var(--sea);pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -166,7 +173,7 @@ input[type=range]{touch-action:pan-y}
  <h2 id="eraH"></h2>
  <p id="sum"></p>
  <div id="rul" aria-live="polite"></div>
- <div class="modes"><button id="bTour" data-i="tour">故事导览</button><button id="bPeople" data-i="people">人物行迹</button><button id="bQuiz" data-i="quiz">地名小测验</button></div>
+ <div class="modes"><button id="bAsk" data-i="ask" class="ask">AI 问答</button><button id="bTour" data-i="tour">故事导览</button><button id="bPeople" data-i="people">人物行迹</button><button id="bQuiz" data-i="quiz">地名小测验</button></div>
  <div id="card" aria-live="polite"></div>
  <div class="tog">
   <label><input type="checkbox" id="tHer" checked><span data-i="tHer">世界遗产与遗址</span></label>
@@ -676,7 +683,7 @@ function drawRoutes(){
  const ul=$('rts');$('rtH').hidden=!rs.length;
  ul.innerHTML=rs.map(r=>`<li><button data-rt="${r.id}" class="${r.id===rSel?'on':''}"><b style="color:${r.c}">${esc(T(r.t).split('–')[0])}</b><span>${esc(T(r.n))}</span></button></li>`).join('');
  scaleRoutes()}
-function scaleRoutes(){const s=1/k;gRoute.selectAll('path.rl').attr('stroke-width',d=>2.4*s).attr('stroke-dasharray',`${9*s} ${5*s}`);gRoute.selectAll('g.on path.rl').attr('stroke-width',4*s);gRoute.selectAll('path.rh').attr('stroke-width',16*s);gRoute.selectAll('text').style('font-size',13*s+'px').style('stroke-width',3*s);gFind.selectAll('circle').attr('r',16*s).style('stroke-width',3*s)}
+function scaleRoutes(){const s=1/k;gRoute.selectAll('path.rl').attr('stroke-width',d=>2.4*s).attr('stroke-dasharray',`${9*s} ${5*s}`);gRoute.selectAll('g.on path.rl').attr('stroke-width',4*s);gRoute.selectAll('path.rh').attr('stroke-width',16*s);gRoute.selectAll('text').style('font-size',13*s+'px').style('stroke-width',3*s);gFind.selectAll('circle').attr('r',16*s).style('stroke-width',3*s);gFind.selectAll('text').style('font-size',13*s+'px').attr('dy',-22*s).style('stroke-width',3*s)}
 function showRoute(id){const r=ROUTES.find(x=>x.id===id);if(!r)return;if(quiz)return;endTrip();sel=null;cityOpen=null;rSel=id;saveHash();drawRoutes();
  card(`<small>${U('rtH')} · ${esc(T(r.t))}</small><b>${esc(T(r.n))}</b><p>${esc(LANG==='zh'?r.d:ROUTE_EN[r.id])}</p>${LANG==='th'?`<p class="fb">${U('fbEn')}</p>`:''}${r.q?quoHtml(r.q):''}<p style="font-size:13px;color:var(--mute)">${U('rtNote')}</p>${srcHtml(r.s)}`);
  const pts=r.p.flat().filter(c=>c[0]<=109.8&&c[1]<=23.8&&c[0]>=93&&c[1]>=1).map(c=>proj(c));if(pts.length<2)return;
@@ -905,6 +912,101 @@ cardEl.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(b
 $('bTour').onclick=tourList;
 sl.addEventListener('input',()=>{if(tour&&!tour.busy)tourPause()});
 
+
+// ===== AI 问答助手 =====
+Object.assign(UI,{ask:['AI 问答','Ask AI','ถาม AI'],askH:['问一个关于泰国历史的问题','Ask a question about Thai history','ถามคำถามเกี่ยวกับประวัติศาสตร์ไทย'],askPh:['例如：郑信从哪里起兵复国？','e.g. Where did Taksin begin his campaign?','เช่น พระเจ้าตากเริ่มกู้ชาติจากที่ไหน'],askGo:['提问','Ask','ถาม'],askStop:['停止','Stop','หยุด'],
+askThink:['正在思考…','Thinking…','กำลังคิด…'],askNote:['由 Claude 根据本页的资料回答，会用到你自己的 Claude 额度，第一次使用时会请你授权。地图会跳到相关年份并标出地点。','Claude answers from this map’s own data, using your Claude usage; it asks your permission the first time. The map jumps to the year and marks the places.','Claude ตอบจากข้อมูลในแผนที่นี้ โดยใช้โควตา Claude ของคุณ ครั้งแรกจะขออนุญาต แผนที่จะข้ามไปยังปีและทำเครื่องหมายสถานที่'],
+askLocal:['这里无法调用 Claude，下面是从本页资料中检索到的最相关内容。','Claude isn’t available here, so this is the closest match found in the map’s own data.','ใช้ Claude ที่นี่ไม่ได้ ต่อไปนี้คือข้อมูลที่ใกล้เคียงที่สุดในแผนที่'],
+askNone:['本页资料里没有找到相关内容，换个说法试试？','Nothing in the map’s data matches. Try rephrasing?','ไม่พบข้อมูลที่เกี่ยวข้อง ลองถามใหม่'],askErr:['暂时没能得到回答，可以稍后再试。','No answer this time. Please try again later.','ยังไม่ได้คำตอบ ลองใหม่ภายหลัง'],askRate:['提问太频繁了，请稍等一会儿再问。','Too many questions at once. Please wait a moment.','ถามบ่อยเกินไป รอสักครู่'],
+askGoY:['跳到 {y}','Go to {y}','ไปปี {y}'],askRef:['依据：','Based on: ','อ้างอิง: ']});
+const ASK_EX={zh:['郑信从哪里起兵复国？','“暹罗”这个名字是怎么来的？','1893年暹罗失去了哪些土地？','郑和到过暹罗吗？'],en:['Where did Taksin begin his campaign?','Where does the name “Siam” come from?','What did Siam lose in 1893?','Did Zheng He visit Siam?'],th:['พระเจ้าตากเริ่มกู้ชาติจากที่ไหน','ชื่อ “สยาม” มาจากไหน','ปี 1893 สยามเสียดินแดนอะไรบ้าง','เจิ้งเหอเคยมาสยามไหม']};
+let KB=null;
+function buildKB(){const D=[];const add=(t,y,p,pl,kind)=>D.push({id:'d'+D.length,t,y,p,pl,kind});
+ EV.forEach(e=>add(`${e[1]}：${e[2]}。${e[5]||''}`,e[0],[e[4],e[3]],null,'事件'));
+ CITY.forEach(c=>c[3].forEach(x=>add(`${c[0]}，${x[1]}：${x[2]}`,x[0],[c[2],c[1]],c[0],'城市')));
+ GAZ.forEach(g=>add(`${g[0]}（又称 ${g[1].split(/\s+/).join('、')}）：${g[4]}`,g[5],[g[3],g[2]],g[0],'地名'));
+ HER.forEach(h=>add(`${h[0]}${h[5]?`（${h[5]}年列入世界遗产）`:''}：${h[6]}`,h[3]>0?h[3]:null,[h[2],h[1]],h[0],'遗产'));
+ ERA.forEach((e,i)=>add(`${e.title}（${fy(e.a)}–${e.b>2026?'今':fy(e.b)}）：${SUM[i]}`,e.a<0?null:e.a,null,null,'时期'));
+ RUL.forEach(l=>l[1].forEach(r=>add(`${l[0]}君主：${r[2]}，在位 ${r[0]}–${r[1]>2026?'今':r[1]}${r[3]?'，'+r[3]:''}`,r[0],null,null,'君主')));
+ PEOPLE.forEach(p=>p[3].forEach(s=>add(`${p[1]}（${p[2]}）${s[1]}在${s[4]}：${s[5]}`,s[0],[+s[3],+s[2]],s[4],'人物')));
+ ROUTES.forEach(r=>add(`${r.n}（${r.t}）：${r.d}`,r.da<0?null:Math.max(r.da,0),null,null,'路线'));
+ TOURS.forEach(t=>t.s.forEach(s=>add(`${t.n[0]}·${s[3][0]}（${s[0]}）：${s[4][0]}`,s[0],s[1],null,'导览')));
+ QUO.forEach(q=>add(`${q[3]}：${q[1]}`,q[0],null,null,'史籍'));
+ D.forEach(d=>{d.n=norm(d.t)});return D}
+const STOP=new Set('什么 哪里 哪些 为什么 怎么 怎样 如何 是否 有没有 一个 这个 那个 时候 哪年 哪一年 多少 的 了 吗 呢 是 在 从 到 和 与 及 被 有 谁 何 the of and to in a an is was were did do does what where when who why how which'.split(' '));
+const QALIAS={'郑和':['zheng he','เจิ้งเหอ'],'郑信':['taksin','ตากสิน','พระเจ้าตาก'],'纳黎轩':['naresuan','นเรศวร'],'蒙固':['mongkut','พระจอมเกล้า','รัชกาลที่ 4'],'朱拉隆功':['chulalongkorn','จุฬาลงกรณ์','รัชกาลที่ 5'],'莽应龙':['bayinnaung','บุเรงนอง'],'暹罗':['siam','สยาม'],'割让':['cede','ceded','lose','lost','loss','เสียดินแดน'],'起兵':['campaign','uprising','กู้ชาติ','กู้เอกราช'],'吴哥':['angkor','พระนคร','นครวัด'],'北榄':['paknam','ร.ศ. 112'],'名':['name','ชื่อ'],'陷落':['fall','fell','sack','เสียกรุง'],'建都':['found','capital','founded','ราชธานี'],'象战':['elephant','ยุทธหัตถี'],'华人':['chinese','ชาวจีน','จีน'],'潮汕':['teochew','แต้จิ๋ว'],'法国':['france','french','ฝรั่งเศส'],'英国':['britain','british','อังกฤษ'],'缅':['burma','burmese','พม่า'],'日本':['japan','japanese','ญี่ปุ่น'],'改名':['renamed','rename','เปลี่ยนชื่อ']};
+function qTerms(q){const n=norm(q),terms=new Set();for(const [z,al] of Object.entries(QALIAS))if(al.some(a=>n.includes(norm(a))))terms.add('!'+z);
+ (q.toLowerCase().match(/[a-z]{3,}/g)||[]).forEach(w=>{if(!STOP.has(w))terms.add(norm(w))});
+ (q.match(/[฀-๿]{2,}/g)||[]).forEach(w=>terms.add(norm(w)));
+ const zh=n.replace(/[^一-鿿]/g,'');for(let i=0;i<zh.length-1;i++){const b=zh.slice(i,i+2);if(![...STOP].some(s=>s.length===2&&s===b))terms.add(b)}
+ GN.forEach(names=>names.forEach(([a,na])=>{if(na.length>=2&&n.includes(na))terms.add(na)}));
+ [...TR_ENTRIES()].forEach(([zh,en,th])=>{if((en&&en.length>3&&n.includes(norm(en)))||(th&&th.length>2&&n.includes(norm(th))))terms.add(norm(zh))});
+ return [...terms]}
+let _tre=null;function TR_ENTRIES(){return _tre||(_tre=Object.entries(TR).map(([z,v])=>[z,v[0],v[1]]))}
+function retrieve(q,k){if(!KB)KB=buildKB();const ts=qTerms(q),ys=(q.match(/\b1?\d{3,4}\b/g)||[]).map(Number);
+ if(!ts.length&&!ys.length)return[];
+ return KB.map(d=>{let s=0;for(const t of ts){if(t[0]==='!'){if(d.n.includes(t.slice(1)))s+=3}else if(d.n.includes(t))s+=t.length>=3?3:1}for(const y of ys){if(d.y===y)s+=6;else if(d.y&&Math.abs(d.y-y)<=3)s+=1.5}return [s,d]}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,k).map(x=>x[1])}
+function placeLL(name){if(!name)return null;const n=norm(name);
+ const g=GAZ.find(g=>norm(g[0])===n||g[1].split(/\s+/).some(a=>norm(a)===n));if(g)return [g[3],g[2],g[0]];
+ const c=CITY.find(c=>norm(c[0])===n);if(c)return [c[2],c[1],c[0]];
+ const cp=CAP.find(c=>norm(c[0]).startsWith(n));if(cp)return [cp[2],cp[1],cp[0]];
+ const h=HER.find(h=>norm(h[0]).startsWith(n));if(h)return [h[2],h[1],h[0]];
+ const p=PEOPLE.flatMap(p=>p[3]).find(s=>norm(s[4])===n);if(p)return [+p[3],+p[2],p[4]];
+ const e=Object.entries(TR).find(([z,v])=>norm(v[0])===n||(v[1]&&norm(v[1])===n));if(e&&norm(e[0])!==n)return placeLL(e[0]);
+ return null}
+function showAnswerOnMap(year,places,extra){const pts=[...(places||[]).map(placeLL).filter(Boolean),...(extra||[])].filter((p,i,a)=>a.findIndex(q=>Math.abs(q[0]-p[0])<.05&&Math.abs(q[1]-p[1])<.05)===i).slice(0,5);
+ if(year!=null&&isFinite(year)&&year>=-2000&&year<=2025)jump(Math.round(year));
+ gFind.selectAll('*').remove();if(!pts.length)return;
+ const P=pts.map(p=>proj([p[0],p[1]])),r=$('mapwrap').getBoundingClientRect();
+ let sc,cx,cy;if(P.length===1){sc=Math.max(k,2.6);cx=P[0][0];cy=P[0][1]}else{const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);sc=Math.max(1,Math.min(4,.7/Math.max((Math.max(...xs)-Math.min(...xs))/r.width,(Math.max(...ys)-Math.min(...ys))/r.height,.01)));if(mob.matches)sc*=.75;cx=(Math.max(...xs)+Math.min(...xs))/2;cy=(Math.max(...ys)+Math.min(...ys))/2}
+ svg.transition().duration(800).call(zoom.transform,d3.zoomIdentity.translate(r.width/2,r.height*(mob.matches?.28:.5)).scale(sc).translate(-cx,-cy));
+ P.forEach((p,i)=>{gFind.append('circle').attr('class','find').attr('cx',p[0]).attr('cy',p[1]).attr('r',16/sc).style('stroke-width',3/sc);
+  gFind.append('text').attr('class','find-l').attr('x',p[0]).attr('y',p[1]).attr('dy',-22/sc).attr('text-anchor','middle').style('font-size',13/sc+'px').style('stroke-width',3/sc).text(pts[i][2]?T(pts[i][2]):'')})}
+let askCtl=null,askSample;
+function askCard(){endTrip();endQuiz();const ex=ASK_EX[LANG]||ASK_EX.zh;
+ card(`<small>${U('ask')}</small><b>${U('askH')}</b><form id="askF" class="askf"><input id="askQ" type="text" maxlength="300" placeholder="${esc(U('askPh'))}" aria-label="${esc(U('askH'))}" autocomplete="off"><button type="submit" id="askB">${U('askGo')}</button></form><div class="chips">${ex.map(q=>`<button type="button" data-askex="${esc(q)}">${esc(q)}</button>`).join('')}</div><div id="askA" aria-live="polite"></div><p class="fb">${U('askNote')}</p>`);
+ setTimeout(()=>{const i=$('askQ');if(i&&!mob.matches)i.focus()},50)}
+async function getSample(){if(askSample!==undefined)return askSample;try{askSample=(window.claude&&typeof window.claude.use==='function')?await window.claude.use('sample'):null}catch(e){askSample=null}return askSample}
+function langName(){return LANG==='en'?'English':LANG==='th'?'Thai (ภาษาไทย)':'简体中文'}
+async function ask(q){q=String(q||'').trim();if(!q)return;const A=$('askA');if(!A)return;
+ if(askCtl){askCtl.abort();askCtl=null}
+ A.innerHTML='';const p=document.createElement('p');p.className='ans';A.append(p);
+ const docs=retrieve(q,24);
+ const s=await getSample();
+ if(!s){localAnswer(q,docs,p,U('askLocal'));return}
+ p.textContent=U('askThink');const b=$('askB');b.textContent=U('askStop');b.type='button';
+ const ctl=new AbortController();askCtl=ctl;b.onclick=()=>ctl.abort();
+ const ctx=docs.map(d=>`[${d.id}] (${d.kind}${d.y!=null?', '+d.y:''}${d.pl?', 地点 '+d.pl:''}) ${d.t}`).join('\n');
+ const prompt=`You are the guide of an interactive map of Thai and mainland Southeast Asian history. Answer the visitor's question in ${langName()}, in 1–4 short sentences, using mainly the MATERIALS below (Chinese notes from the map). If the materials do not cover it, you may use well-established general knowledge, but say briefly that it is not in the map's notes. Do not invent dates.
+Reply with only JSON: {"answer": string, "year": number|null (the single most relevant year to show on the map, between -2000 and 2025), "places": [up to 4 place names, copied exactly as written in the materials, e.g. "尖竹汶"], "refs": [ids of the materials you used, e.g. "d12"]}.
+Example: {"answer":"…","year":1767,"places":["罗勇","尖竹汶"],"refs":["d3"]}
+
+MATERIALS:
+${ctx||'(none matched)'}
+
+QUESTION: ${q}`;
+ try{const r=await s.json(prompt,{signal:ctl.signal,modelTier:'quick'});
+  if(askCtl!==ctl)return;
+  const ans=r&&typeof r.answer==='string'?r.answer:'';if(!ans)throw{code:'invalid_json',message:'no answer field: '+String(JSON.stringify(r)).slice(0,160)};
+  p.textContent=ans;
+  const used=(Array.isArray(r.refs)?r.refs:[]).map(id=>KB.find(d=>d.id===String(id))).filter(Boolean);
+  if(used.length){const rf=document.createElement('p');rf.className='fb';rf.textContent=U('askRef')+used.slice(0,3).map(d=>d.t.slice(0,40)+(d.t.length>40?'…':'')).join(' / ');A.append(rf)}
+  const yr=Number.isFinite(+r.year)&&r.year!==null?+r.year:null;
+  showAnswerOnMap(yr,Array.isArray(r.places)?r.places.map(String):[]);
+ }catch(e){try{console.warn('ask failed',e&&e.code,e&&e.message)}catch(_){}if(askCtl!==ctl&&e&&e.code==='cancelled')return;
+  if(e&&e.code==='cancelled'){p.textContent=e.text||''}
+  else if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)){askSample=null;localAnswer(q,docs,p,U('askLocal'))}
+  else if(e&&e.code==='rate_limited'){p.textContent=U('askRate')}
+  else{localAnswer(q,docs,p,U('askErr'))}}
+ finally{if(askCtl===ctl){askCtl=null;const b2=$('askB');if(b2){b2.textContent=U('askGo');b2.type='submit';b2.onclick=null}}}}
+function localAnswer(q,docs,p,lead){const A=$('askA');if(!docs.length){p.textContent=U('askNone');return}
+ const top=docs.slice(0,3);p.textContent=lead;
+ const ul=document.createElement('ul');ul.className='loc';top.forEach(d=>{const li=document.createElement('li');li.textContent=d.t;ul.append(li)});A.append(ul);
+ const d0=top[0];const pts=top.filter(d=>d.p).map(d=>[d.p[0],d.p[1],d.pl||'']);
+ showAnswerOnMap(d0.y,[],pts.slice(0,3))}
+cardEl.addEventListener('submit',e=>{if(e.target.id==='askF'){e.preventDefault();ask($('askQ').value)}});
+cardEl.addEventListener('click',e=>{const b=e.target.closest('[data-askex]');if(b){$('askQ').value=b.dataset.askex;ask(b.dataset.askex)}});
+$('bAsk').onclick=askCard;
 
 // 语言切换
 function applyStatic(){document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;

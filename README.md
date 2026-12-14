@@ -18,6 +18,7 @@
 - **故事导览**：三条可自动播放的导览（阿瑜陀耶四百年、曼谷王朝的现代化、泰缅百年战争），每条 8 站。
 - **中暹交往航线**：扶南遣使、宋代贸易、周达观出使真腊、明代朝贡、郑和下西洋、清代帆船与大米贸易、潮州红头船等 7 条路线。
 - **地名搜索**：约 50 个古今地名，可用中文（简繁皆可）、泰文、英文搜索，例如输入「罗斛」「大城」「Lopburi」。
+- **AI 问答**：用自己的话提问（如「阿瑜陀耶为什么灭亡？」），回答会结合地图上的资料，并在地图上标出相关地点。在 claude.ai 上打开时调用 Claude 作答；在 GitHub Pages 或本地打开时没有 AI，会自动改为在本站数据里按关键词检索，列出相关的事件、城市和人物。本项目不需要也不包含任何 API key。
 - **地名小测验**：每轮 8 题，在地图上点出古城的位置，按得分评出「游方学徒」到「皇家史官」。
 - **三语界面**：中文 / ไทย / English 切换（部分长篇说明暂只有中文或英文）。
 - **可分享链接**：网址会记住当前年份和时期，例如 `index.html#y1351-ayutthaya`，复制发给朋友即可打开到同一画面。
@@ -100,7 +101,7 @@ python3 tools/build.py     # 输出 ./geo.json
 
 **Thailand History Time Machine** is an interactive map of Thai history. Drag the timeline from 2000 BCE to today and watch the kingdoms of Thailand and mainland Southeast Asia (Funan, Dvaravati, Chenla and Angkor, Sukhothai, Lan Na, Ayutthaya, Thonburi, Rattanakosin, plus Burma, Laos, Cambodia, Vietnam and the Malay states) rise and fall, with capitals, key events and World Heritage sites on the map.
 
-Features: 18 eras with sub-phases, ghost borders of the previous era, reigning monarchs with Buddhist Era dates, 16 city history cards with sources, person journeys (Naresuan, Taksin, Mongkut, Zheng He), three guided story tours, seven China–Siam routes, place search in Chinese, Thai and English, a place quiz, a Chinese / Thai / English interface, shareable URLs and a mobile layout.
+Features: an AI Q&A panel (answers with Claude when opened on claude.ai; elsewhere it falls back to keyword search over the site's own data, no API key needed), 18 eras with sub-phases, ghost borders of the previous era, reigning monarchs with Buddhist Era dates, 16 city history cards with sources, person journeys (Naresuan, Taksin, Mongkut, Zheng He), three guided story tours, seven China–Siam routes, place search in Chinese, Thai and English, a place quiz, a Chinese / Thai / English interface, shareable URLs and a mobile layout.
 
 **Run it locally:** `python3 -m http.server 8000` in the repository folder, then open http://localhost:8000 (opening the file directly can't load `geo.json`). An internet connection is needed for d3.js and fonts.
 
