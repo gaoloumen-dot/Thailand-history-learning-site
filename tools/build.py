@@ -323,6 +323,11 @@ for f in rv['features']:
         rivers.append(dict(type='Feature',properties={'n':f['properties'].get('name'),'r':f['properties'].get('scalerank')},geometry=rnd(mapping(g.intersection(BB).simplify(0.01)),2)))
 lk=json.load(open(DL+'ne_50m_lakes.geojson'))
 lakes=[dict(type='Feature',properties={},geometry=rnd(mapping(shape(f['geometry']).simplify(0.01)),2)) for f in lk['features'] if shape(f['geometry']).intersects(BB)]
-geo=dict(land=dict(type='Feature',properties={},geometry=rnd(mapping(landu),2)),borders=borders,rivers=rivers,lakes=lakes,eras=out)
+REGS=[('n',['LANNA']),('ne',['NES','NEN']),('c',['CEN','W','EAST','LOWN','PHB']),('s',['UPS','NST']),('deep',['DEEP'])]
+regions=[]
+for rid,gs in REGS:
+    g=unary_union([P[n][1] for n in U(*gs)]).buffer(0.02).buffer(-0.02).simplify(0.03,preserve_topology=True)
+    regions.append(dict(type='Feature',properties={'id':rid},geometry=rnd(mapping(g),2)))
+geo=dict(land=dict(type='Feature',properties={},geometry=rnd(mapping(landu),2)),borders=borders,rivers=rivers,lakes=lakes,eras=out,regions=regions)
 json.dump(geo,open(os.path.join(ROOT,'geo.json'),'w'),ensure_ascii=False,separators=(',',':'))
 print('ok',[ (e['title'],len(e['features'])) for e in out])

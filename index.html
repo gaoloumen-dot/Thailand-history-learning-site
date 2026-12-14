@@ -57,9 +57,16 @@ ul{list-style:none;margin:0;padding:0}
 #pols li{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:15px}
 .sw{flex:none;width:14px;height:14px;border-radius:3px;margin-top:5px}
 .sw.v{background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.7) 3px 5px)}
-#evs li button,#hers li button{width:100%;text-align:left;display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:6px 0;min-height:44px;font-size:15px}
-#evs li button b{color:var(--acc);font-weight:600}
+#evs li button,#hers li button,#culs li button{width:100%;text-align:left;display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:6px 0;min-height:44px;font-size:15px}
+#evs li button b,#culs li button b{color:var(--acc);font-weight:600}
 #evs li button.on,#hers li button.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+svg.culon #gpol,svg.culon .lbl{opacity:.45}
+path.cz{fill-opacity:.16;stroke-width:1.5;stroke-dasharray:6 4;stroke-opacity:.8;vector-effect:non-scaling-stroke;cursor:pointer}
+path.cz:hover{fill-opacity:.26}path.cz.on{fill-opacity:.32;stroke-dasharray:none;stroke-width:2.5}
+text.cz-l{font-weight:700;paint-order:stroke;stroke:light-dark(#fffdf6,#1d2322);stroke-linejoin:round;pointer-events:none;letter-spacing:.5px}
+g.cm rect{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}g.cm text{fill:#fff;text-anchor:middle;font-weight:700;pointer-events:none}
+.deb{color:#a0522d;font-size:13px}.ci{display:block;color:var(--acc);font-size:13px;font-weight:600}.ci2{margin-top:10px;font-weight:600;font-size:14px}
+#culs{list-style:none;padding:0;margin:0}
 .tog{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:14px}
 .tog label{display:flex;gap:6px;align-items:center;min-height:32px;cursor:pointer}
 .tog input{width:18px;height:18px;accent-color:var(--acc)}
@@ -69,7 +76,7 @@ ul{list-style:none;margin:0;padding:0}
 .trip{fill:none;stroke:#7a2e1a;stroke-width:2.4;stroke-dasharray:7 5;pointer-events:none}
 .stop{fill:#7a2e1a;stroke:#fff;stroke-width:1.5;cursor:pointer}.stop.on{fill:var(--acc)}
 .stopn{fill:#fff;font-size:10px;font-weight:600;pointer-events:none;stroke:none!important}
-.quiz #rlayer,.quiz .capg,.quiz .lbl,.quiz .city,.quiz #hlayer,.quiz .ev,.quiz .cap{display:none}
+.quiz #clayer,.quiz #rlayer,.quiz .capg,.quiz .lbl,.quiz .city,.quiz #hlayer,.quiz .ev,.quiz .cap{display:none}
 .qg{fill:#7a2e1a}.qt{fill:var(--acc);stroke:#fff;stroke-width:2}.ql{stroke:var(--ink);stroke-dasharray:4 3;stroke-width:1.5}
 #card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #rul{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}#rul div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:6px;padding:2px 0}#rul span:first-child{color:var(--mute)}#rul b{font-weight:600}#rul small{color:var(--mute)}
@@ -179,12 +186,14 @@ input[type=range]{touch-action:pan-y}
   <label><input type="checkbox" id="tHer" checked><span data-i="tHer">世界遗产与遗址</span></label>
   <label><input type="checkbox" id="tCap" checked><span data-i="tCap">都城与城市</span></label>
   <label><input type="checkbox" id="tRt" checked><span data-i="tRt">中暹交流路线</span></label>
+  <label><input type="checkbox" id="tCul"><span data-i="tCul">文化与语言</span></label>
   <label><input type="checkbox" id="tGh" checked><span data-i="tGh">上一时期边界（虚线）</span></label>
   <label><input type="checkbox" id="tBor"><span data-i="tBor">现代国界</span></label>
  </div>
  <h3><span data-i="hPol">此时期的政权</span> <small style="font-weight:400" data-i="hPolS">（悬停高亮，点击聚焦）</small></h3><ul id="pols"></ul>
  <h3 data-i="hEv">此时期的大事</h3><ul id="evs"></ul>
  <h3 id="rtH" hidden data-i="hRt">中暹交流</h3><ul id="rts"></ul>
+ <h3><span data-i="hCul">文化与语言</span> <button id="bCulAll" data-i="culAll" style="font-size:13px;min-height:32px;padding:2px 10px;margin-left:6px">文化时间线</button></h3><ul id="culs"></ul>
  <h3 data-i="hHer">相关遗产</h3><ul id="hers"></ul>
 </aside>
 <section id="tl" aria-label="时间轴">
@@ -396,7 +405,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fy=y=>y<0?'公元前'+(-y):String(y);
 let G=null,ERA=[],cur=-1,year=1351,k=1,sel=null,timer=null;
 const W=100;
-const svg=d3.select('#map'),root=svg.append('g'),gLand=root.append('g'),gMtn=root.append('g'),gPol=root.append('g'),gGh=root.append('g').attr('clip-path','url(#lc)'),gRiv=root.append('g'),gBor=root.append('g'),gLab=root.append('g'),gHer=root.append('g'),gCity=root.append('g'),gCap=root.append('g'),gEv=root.append('g'),gTrip=root.append('g'),gQuiz=root.append('g');
+const svg=d3.select('#map'),root=svg.append('g'),gLand=root.append('g'),gMtn=root.append('g'),gPol=root.append('g').attr('id','gpol'),gGh=root.append('g').attr('clip-path','url(#lc)'),gRiv=root.append('g'),gBor=root.append('g'),gLab=root.append('g'),gHer=root.append('g'),gCity=root.append('g'),gCap=root.append('g'),gEv=root.append('g'),gTrip=root.append('g'),gQuiz=root.append('g');
 gHer.attr('id','hlayer');
 const defs=svg.append('defs');
 const proj=d3.geoMercator(),path=d3.geoPath(proj);
@@ -486,7 +495,7 @@ function render(force){
  cg.attr('transform',d=>{const p=proj([d[2],d[1]]);return `translate(${p[0]},${p[1]})`});
  const hs=$('tHer').checked?HER.filter(h=>year>=h[3]):[];
  gHer.selectAll('path').data(hs,d=>d[0]).join('path').style('fill',d=>year<=h4(d)?'#d4a52a':'light-dark(#b8b2a2,#55605f)').attr('stroke','#5a4410').attr('stroke-width',1).attr('vector-effect','non-scaling-stroke').style('cursor','pointer').on('click',(ev,d)=>showHer(HER.indexOf(d))).each(function(d){const p=proj([d[2],d[1]]);this.dataset.x=p[0];this.dataset.y=p[1]});
- drawRoutes();scaleMarks();
+ drawRoutes();if(typeof drawCulture==="function")drawCulture();scaleMarks();
  sl.setAttribute('aria-valuetext',yrL(year)+' '+T(ERA[cur].title));
 }
 const h4=d=>d[4];
@@ -499,7 +508,7 @@ function scaleMarks(){
  gLab.selectAll('text').style('stroke-width',3*s);
  gEv.selectAll('circle').attr('r',d=>(sel&&sel[0]==='e'&&EV[sel[1]]===d?9:6)*s);
  gHer.selectAll('path').attr('d',function(){const x=+this.dataset.x,y=+this.dataset.y,r=6*s;return `M${x},${y-r}L${x+r},${y}L${x},${y+r}L${x-r},${y}Z`});
- if(typeof scaleRoutes==='function')scaleRoutes();
+ if(typeof scaleRoutes==='function')scaleRoutes();if(typeof scaleCulture==='function')scaleCulture();
 }
 function hi(n){gPol.classed('dim',!!n);gPol.selectAll('g.era .pol').classed('hi',d=>d.properties.name===n);document.querySelectorAll('#pols li').forEach(l=>l.classList.toggle('hi',l.dataset.n===n))}
 function focusPol(n){const fs=curF.filter(f=>f.properties.name===n);if(!fs.length)return;const b=path.bounds({type:'FeatureCollection',features:fs}),r=$('mapwrap').getBoundingClientRect(),s=Math.max(1,Math.min(6,.8/Math.max((b[1][0]-b[0][0])/r.width,(b[1][1]-b[0][1])/r.height)));svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(r.width/2,r.height/2).scale(s).translate(-(b[0][0]+b[1][0])/2,-(b[0][1]+b[1][1])/2));showPol(fs[0].properties)}
@@ -508,7 +517,7 @@ function jump(y){stop();year=y;sl.value=yearToPos(y);render();saveHash()}
 let cityOpen=null;
 function showCity(n){const c=CITY.find(x=>x[0]===n);if(!c||quiz)return;endTrip();cityOpen=n;sel=null;saveHash();const capNow=CAP.filter(x=>x[0].startsWith(n)&&year>=x[3]&&year<x[4]).length;card(`<small>${U('cityH')}${capNow?' · '+U('capNow'):''}</small><b>${esc(T(c[0]))}</b>${fbTag()}<ul class="tl">${c[3].map(e=>`<li><button data-jy="${e[0]}" class="${year>=e[0]&&(c[3].find(z=>z[0]>e[0])?.[0]??9999)>year?'now':''}"><b>${esc(T(e[1]))}</b><span>${esc(e[2])}</span></button></li>`).join('')}</ul><p style="font-size:13px;color:var(--mute)">${U('cityTip')}</p>${srcHtml(srcOf(c[3].map(e=>e[2]).join('')+c[0]))}`)}
 let placeOpen=null,placeCard=false;
-function card(h){if(!placeCard)placeOpen=null;if(typeof tour!=='undefined'&&tour&&!tourCard)endTour();const c=$('card');c.innerHTML='<span class="grab" aria-hidden="true"></span><button class="x" aria-label="'+U('close')+'">×</button>'+h;c.classList.add('on')}
+function card(h){if(!placeCard)placeOpen=null;if(typeof tour!=='undefined'&&tour&&!tourCard)endTour();const c=$('card');c.innerHTML='<span class="grab" aria-hidden="true"></span><button class="x" aria-label="'+U('close')+'">×</button>'+h;c.classList.add('on');if(c.scrollIntoView&&ERA.length&&!(window.matchMedia&&matchMedia('(max-width:700px)').matches)){const r=c.getBoundingClientRect(),a=c.closest('aside');if(a&&(r.top<a.getBoundingClientRect().top||r.top>innerHeight-80))c.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function showEv(n,j){const x=EV[n];if(j&&(x[0]<ERA[cur].a||x[0]>=ERA[cur].b||x[0]!==year))jump(x[0]);sel=['e',n];cityOpen=null;endTrip();saveHash();card(`<small>${esc(T(x[1]))}</small><b>${esc(T(x[2]))}</b>${x[5]?`<p>${esc(T(x[5]))}</p>`:''}${quoHtml(x[0])}${srcHtml([...srcOf(x[2]+x[5]),...QUO.filter(q=>q[0]===x[0]).map(q=>q[2])])}`);mark('#evs [data-ev]','ev',n);scaleMarks()}
 function showHer(n){const h=HER[n];sel=['h',n];cityOpen=null;endTrip();saveHash();card(`<small>${h[5]?U('whsY',{y:h[5]}):U('sig')}</small><b>${esc(T(h[0]))}</b>${fbTag()}<p>${esc(h[6])}</p>${srcHtml(h[0].includes('洛坤')?['whs','prd']:h[5]?['whs','doc']:['doc','th'])}`);mark('#hers [data-h]','h',n)}
 function showPol(p){sel=null;cityOpen=null;endTrip();saveHash();card(`<small>${esc(T(ERA[cur].title))}</small><b>${esc(T(p.name))}</b>${p.v?`<p>${esc(U('vasP',{v:T(p.v)}))}</p>`:''}<p style="font-size:13px;color:var(--mute)">${U('polNote')}</p>${srcHtml(['doc',...srcOf(p.name)])}`)}
@@ -932,6 +941,7 @@ function buildKB(){const D=[];const add=(t,y,p,pl,kind)=>D.push({id:'d'+D.length
  ROUTES.forEach(r=>add(`${r.n}（${r.t}）：${r.d}`,r.da<0?null:Math.max(r.da,0),null,null,'路线'));
  TOURS.forEach(t=>t.s.forEach(s=>add(`${t.n[0]}·${s[3][0]}（${s[0]}）：${s[4][0]}`,s[0],s[1],null,'导览')));
  QUO.forEach(q=>add(`${q[3]}：${q[1]}`,q[0],null,null,'史籍'));
+ if(typeof CUL!=='undefined'){CUL.forEach(c=>add(`${c[1]}·${c[4]}${c[6]?'（年代有争议）':''}：${c[5]}`,c[0],[c[8],c[9]],null,'文化'));REG.forEach(r=>add(`${r[1]}——语言：${r[3]}；文字：${r[4]}；饮食：${r[5]}；形成：${r[6]}`,null,r[2],null,'文化'))}
  D.forEach(d=>{d.n=norm(d.t)});return D}
 const STOP=new Set('什么 哪里 哪些 为什么 怎么 怎样 如何 是否 有没有 一个 这个 那个 时候 哪年 哪一年 多少 的 了 吗 呢 是 在 从 到 和 与 及 被 有 谁 何 the of and to in a an is was were did do does what where when who why how which'.split(' '));
 const QALIAS={'郑和':['zheng he','เจิ้งเหอ'],'郑信':['taksin','ตากสิน','พระเจ้าตาก'],'纳黎轩':['naresuan','นเรศวร'],'蒙固':['mongkut','พระจอมเกล้า','รัชกาลที่ 4'],'朱拉隆功':['chulalongkorn','จุฬาลงกรณ์','รัชกาลที่ 5'],'莽应龙':['bayinnaung','บุเรงนอง'],'暹罗':['siam','สยาม'],'割让':['cede','ceded','lose','lost','loss','เสียดินแดน'],'起兵':['campaign','uprising','กู้ชาติ','กู้เอกราช'],'吴哥':['angkor','พระนคร','นครวัด'],'北榄':['paknam','ร.ศ. 112'],'名':['name','ชื่อ'],'陷落':['fall','fell','sack','เสียกรุง'],'建都':['found','capital','founded','ราชธานี'],'象战':['elephant','ยุทธหัตถี'],'华人':['chinese','ชาวจีน','จีน'],'潮汕':['teochew','แต้จิ๋ว'],'法国':['france','french','ฝรั่งเศส'],'英国':['britain','british','อังกฤษ'],'缅':['burma','burmese','พม่า'],'日本':['japan','japanese','ญี่ปุ่น'],'改名':['renamed','rename','เปลี่ยนชื่อ']};
@@ -1008,6 +1018,75 @@ cardEl.addEventListener('submit',e=>{if(e.target.id==='askF'){e.preventDefault()
 cardEl.addEventListener('click',e=>{const b=e.target.closest('[data-askex]');if(b){$('askQ').value=b.dataset.askex;ask(b.dataset.askex)}});
 $('bAsk').onclick=askCard;
 
+// ===== 文化与语言图层 =====
+Object.assign(SRC,{swt:['Southwestern Tai languages（维基百科）','https://en.wikipedia.org/wiki/Southwestern_Tai_languages'],tt:['Tai Tham script（维基百科）','https://en.wikipedia.org/wiki/Tai_Tham_script'],tscript:['Thai script（维基百科）','https://en.wikipedia.org/wiki/Thai_script'],cui:['Thai cuisine（维基百科）','https://en.wikipedia.org/wiki/Thai_cuisine'],mas:['Massaman curry（维基百科）','https://en.wikipedia.org/wiki/Massaman_curry'],pad:['Pad thai（维基百科）','https://en.wikipedia.org/wiki/Pad_thai'],ks:['Khao soi（维基百科）','https://en.wikipedia.org/wiki/Khao_soi'],isan:['Isan（维基百科）','https://en.wikipedia.org/wiki/Isan'],pm:['Patani Malay（维基百科）','https://en.wikipedia.org/wiki/Patani_Malay'],stl:['Southern Thai language（维基百科）','https://en.wikipedia.org/wiki/Southern_Thai_language'],ntl:['Northern Thai language（维基百科）','https://en.wikipedia.org/wiki/Northern_Thai_language'],mand:['Thai cultural mandates（维基百科）','https://en.wikipedia.org/wiki/Thai_cultural_mandates']});
+const RCOL={n:'#7b4fa0',ne:'#c07a1e',c:'#2f7d5b',s:'#1f6fa0',deep:'#8a3b3b'};
+// 文化区 [id, 名称, 标注点, 语言, 文字, 饮食, 形成简述, 来源]
+const REG=[
+['n','北部 · 兰纳文化',[99.4,18.9],'北部泰语（Kham Mueang，又称泰沅语），约600万人使用。','经文字（Tai Tham，兰纳文）源自孟文；14世纪还用过源自素可泰文的法堪文。今天经文字主要留在寺院的贝叶经里，日常书写改用泰文。','以糯米为主食，很少用椰浆；北部菜与缅甸掸邦、老挝北部和云南相通。考索伊（Khao soi）一般认为与18至20世纪初往来掸邦商路的云南穆斯林马帮有关。','1296年孟莱王建清迈，兰纳成为北部文化中心；15世纪蒂洛卡拉王时大量贝叶经写成。1558–1775年受缅甸统治，1899年并入暹罗。1921年义务教育法和1940年代的文化法令让中部泰语取代北部方言成为正式语言。',['ntl','tt','cui','ks']],
+['ne','东北 · 伊森文化',[103.3,16.2],'伊森语，属于老挝语的一种。','过去宗教文献用经文字（老挝经文），俗用文献用 Tai Noi 文；泰文后来通过学校推行。东北部现存两块1564年的经文字石碑。','糯米几乎每餐都有；青木瓜沙拉（tam buk hoong）、拉帕（larb）、烤鸡（kai yang）源于老挝饮食，发酵鱼酱 pla ra（pla daek）是常用调味。饮食接近老挝南部，也受高棉影响。','10–13世纪吴哥在这里修建大批石宫；吴哥衰落后受澜沧影响。1718年第一个老挝人勐在今黎逸府建立；18–19世纪大批老挝人被迁到湄公河右岸，1826–1828年昭阿努起义失败后迁移更多。20世纪初起通称“伊森”（意为东北）。',['isan','tt','cui']],
+['c','中部 · 暹罗文化',[100.4,14.6],'中部泰语，20世纪成为全国的标准语。','泰文源自古高棉文，最早的形式是素可泰文；传统说法是兰甘亨王1283年创制，但所依据的碑铭真伪有争议。','以米饭为主，椰浆是重要原料，带有堕罗钵底和孟人文化的底色；宫廷菜可以追溯到阿瑜陀耶，吸收了高棉宫廷厨师的手艺。曼谷菜有明显的潮州和葡萄牙影响。','6–11世纪是孟人堕罗钵底佛教文化，之后受吴哥影响；13世纪后形成素可泰、阿瑜陀耶的暹罗文化，阿瑜陀耶的国际贸易带来波斯、葡萄牙、日本、中国的影响。1939–1942年的文化法令把中部的语言和习俗定为全国标准。',['cui','tscript','th','mand']],
+['s','南部 · 南部泰文化',[99.6,9.0],'南部泰语（Pak Tai），约450万至500万人使用，以洛坤方言为标准；保留卷舌的 r 音，被认为是分化最大的西南台语之一。','泰文。','大量使用椰浆和新鲜黄姜，与马来和印度饮食相通。马沙文咖喱一说是受马来、印度影响的南部菜。','半岛曾属室利佛逝势力，之后洛坤（单马令）兴起并成为素可泰的属国；泰语可能早在素可泰时期就随暹罗势力南下。这里长期是台语族群与马来人、佛教与伊斯兰教的交界地带。',['stl','cui','mas']],
+['deep','极南三府 · 马来穆斯林文化',[101.3,6.3],'北大年马来语，属吉兰丹—北大年方言连续体，与标准马来语差别很大；约150万人。','历史上用爪夷文（Jawi，阿拉伯字母）书写宗教和文学文献，今天仍在经学院（pondok）和清真寺使用；行政和教育改用泰文。','传统服饰与吉兰丹、登嘉楼的马来人相近。','北大年苏丹国约建于1350–1450年间；宫廷改信伊斯兰教一般定在15世纪（可能在1470年代前后，有争议）。1786年被拉玛一世攻占，1909年英暹条约划定边界；1938–1944年和1948–1957年的同化政策限制了马来语的正式使用。',['pm']]];
+// 文化里程碑 [年份, 显示年份, 区域, 类型, 标题, 说明, 是否有争议, 来源, 经度, 纬度]
+const CUL=[
+[-2000,'约前2000','ne','food','班清稻作农业','东北部的班清已有定居稻作农业，后来进入青铜时代。',0,['th'],103.24,17.41],
+[600,'6–7世纪','c','rel','孟人佛教文化与孟文碑铭','中部堕罗钵底的孟人城邦留下孟文和巴利文碑铭，上座部佛教在湄南河流域扎根。中部菜重椰浆的底色也被认为与这一时期的孟人文化有关。',0,['th','cui'],100.06,13.82],
+[800,'8–11世纪','n','lang','台语族群向南扩散','说西南台语的族群大约在7世纪之后、11世纪之前从今中国南方向南扩散（Pittayaporn 2014，依据中古汉语借词推断），8–12世纪陆续迁入。确切年代和路线仍有争议。',1,['swt','ntl'],100.5,20.6],
+[1000,'10–13世纪','ne','cult','高棉文化的影响','吴哥在东北部和中部修建大批石宫，高棉的宫廷礼仪、建筑和文字深刻影响了后来的暹罗文化；泰文就源自古高棉文。',0,['khm','isan','tscript'],102.49,15.22],
+[1283,'1283（传统说法）','c','script','泰文出现','传统认为兰甘亨王在1283年创制泰文，依据是1292年的兰甘亨碑铭；许多学者质疑碑铭真伪，也有学者根据挽沙努寺碑把最早的泰文推到1219年。',1,['tscript','rk'],99.70,17.02],
+[1296,'1296','n','cult','兰纳文化中心形成','孟莱王建清迈，北部各勐统一为兰纳，清迈成为北部的政治和文化中心。',0,['ntl','ln'],98.99,18.79],
+[1350,'14世纪','n','script','兰纳使用法堪文','14世纪兰纳用源自素可泰文的法堪文书写北部泰语，它也影响了后来的经文字。',0,['tt'],99.83,19.91],
+[1376,'1376','c','script','已知最早的经文字文献','已知最早的经文字（Tai Tham）文献是素可泰的一份1376年金页铭文：一行巴利文用经文字书写，当地语言用素可泰文书写。经文字源自孟文。',0,['tt'],99.70,17.02],
+[1460,'15世纪','n','script','兰纳文学的黄金时代','蒂洛卡拉王（1441–1487）时期大量贝叶经用经文字写成；经文字最迟在15世纪已用来书写北部方言，可能始于清迈。',0,['ntl','tt'],98.99,18.79],
+[1470,'15世纪（约1470年代）','deep','rel','北大年宫廷改信伊斯兰教','据《北大年纪年》，国王改信伊斯兰教后称苏丹伊斯迈沙。学者一般定在15世纪，可能在1470年代前后，确切年份有争议。此后爪夷文用于宗教和文学。',1,['pm'],101.25,6.87],
+[1564,'1564','ne','script','东北部的经文字石碑','兰纳1558年被缅甸征服后，万象和琅勃拉邦成为经文字的中心；东北部现存两块1564年的经文字石碑。俗用文献则用 Tai Noi 文。',0,['tt','isan'],102.6,17.9],
+[1600,'16–17世纪','c','food','辣椒从美洲传入','辣椒在16或17世纪从美洲传入，是西方对泰国饮食最显著的影响；木瓜、番茄、玉米后来也由葡萄牙和西班牙船只带来。',1,['cui'],100.57,14.36],
+[1650,'17世纪','c','food','马沙文咖喱','一说起源于17世纪阿瑜陀耶宫廷，与波斯商人谢赫·艾哈迈德·库米有关；更多说法认为它是受马来、印度影响的南部菜。最早的文字记载是18世纪末拉玛二世的诗，第一份食谱见于1889年。',1,['mas'],100.57,14.36],
+[1680,'17世纪','c','food','葡式蛋黄甜点','金丝蛋（foi thong）、椰奶蛋（sangkhaya）等蛋黄甜点据说在17世纪由玛丽亚·吉玛（Maria Guyomar de Pinha）带进阿瑜陀耶宫廷。',0,['cui'],100.61,14.80],
+[1718,'1718','ne','cult','第一个老挝人勐','1718年，占巴塞王国在今黎逸府素旺纳普建立了志河流域第一个老挝人勐。',0,['isan'],103.8,15.6],
+[1782,'18世纪末','c','lang','潮州话成为曼谷商界用语','从曼谷建城起，潮州话就是曼谷商界通用的语言。',0,['tc'],100.51,13.74],
+[1786,'1786','deep','cult','北大年被暹罗攻占','拉玛一世的军队攻占北大年，苏丹国结束。',0,['pm'],101.25,6.87],
+[1828,'1826–1828后','ne','lang','老挝人大批迁入呵叻高原','18–19世纪大批老挝人被迁到湄公河右岸；昭阿努起义失败后，呵叻一带又迁入大量老挝人和华人，东北部的老挝语文化由此更加稠密。',0,['isan'],102.1,14.97],
+[1850,'18–20世纪初','n','food','考索伊（Khao soi）','一般认为考索伊源自往来掸邦商路的云南穆斯林马帮（秦霍人），他们在18世纪到20世纪初沿商路贸易；前身可能是从缅甸传来的面食。确切年代不详。',1,['ks'],98.99,18.79],
+[1880,'19世纪后期','c','food','华人与街头小吃','炒、蒸、油炸等做法和多种面条来自中国饮食；街头小吃主要在19世纪后期由华人移民带来，1960年代初在泰国人中普及。',0,['cui','tc'],100.51,13.74],
+[1900,'20世纪初','ne','cult','“伊森”成为东北的通称','“伊森”源自巴利语的“东北”，20世纪初起成为这一地区的通称。',0,['isan'],103.3,16.2],
+[1921,'1921','all','lang','义务教育法','规定学校和寺庙不得用中部泰语以外的语言教学，北部方言和经文字的地位随之下降。',0,['ntl'],100.5,13.75],
+[1939,'1939–1942','all','lang','文化法令统一国家认同','銮披汶政府颁布12项文化法令：1939年改国名为泰国，并要求不再以“北部泰人”等称呼区分人群；1940年要求国民会读写泰文。中部泰语成为全国的威望语言。',0,['mand','ntl'],100.5,13.75],
+[1940,'1930–40年代','c','food','炒河粉（Pad Thai）','一般认为出现于1930年代；二战期间銮披汶政府为节约大米、塑造现代泰国认同而推广。也有说法认为是泰国华人发明的。',1,['pad'],100.51,13.74]];
+const KIND={lang:['语','Lang','ภาษา'],script:['文','Script','อักษร'],food:['食','Food','อาหาร'],rel:['教','Faith','ศาสนา'],cult:['俗','Culture','วัฒนธรรม']};
+Object.assign(UI,{tCul:['文化与语言','Culture & language','วัฒนธรรมและภาษา'],hCul:['文化与语言','Culture & language','วัฒนธรรมและภาษา'],culAll:['文化时间线','Culture timeline','ลำดับเวลาวัฒนธรรม'],culTip:['点一条记录，时间轴会跳到那一年。打开“文化与语言”图层可以看到四大文化区。','Tap an entry to jump to that year. Turn on the Culture & language layer to see the regions.','แตะรายการเพื่อข้ามไปปีนั้น เปิดชั้นข้อมูลวัฒนธรรมเพื่อดูภูมิภาค'],
+culReg:['文化区','Cultural region','ภูมิภาควัฒนธรรม'],culLang:['语言','Language','ภาษา'],culScript:['文字','Script','อักษร'],culFood:['饮食','Food','อาหาร'],culHist:['形成过程','How it formed','พัฒนาการ'],culMs:['相关里程碑','Milestones','เหตุการณ์สำคัญ'],debated:['年代有争议','date debated','ปีที่ยังถกเถียง'],culNote:['文化区按今天的行政区划示意，边界并不截然分明。','Regions follow today’s provinces and are approximate; cultural boundaries are not sharp.','แบ่งตามจังหวัดปัจจุบันโดยประมาณ ขอบเขตวัฒนธรรมไม่ได้ชัดเจนตายตัว']});
+Object.assign(TR,{'北部 · 兰纳文化':['North · Lanna culture','ภาคเหนือ · วัฒนธรรมล้านนา'],'东北 · 伊森文化':['Northeast · Isan culture','ภาคอีสาน · วัฒนธรรมอีสาน'],'中部 · 暹罗文化':['Central · Siamese culture','ภาคกลาง · วัฒนธรรมสยาม'],'南部 · 南部泰文化':['South · Southern Thai culture','ภาคใต้ · วัฒนธรรมปักษ์ใต้'],'极南三府 · 马来穆斯林文化':['Deep South · Malay Muslim culture','สามจังหวัดชายแดนใต้ · วัฒนธรรมมลายูมุสลิม'],
+'班清稻作农业':['Rice farming at Ban Chiang','การปลูกข้าวที่บ้านเชียง'],'孟人佛教文化与孟文碑铭':['Mon Buddhism and Mon inscriptions','พุทธศาสนาและจารึกมอญ'],'台语族群向南扩散':['Tai speakers spread south','ชาวไทเคลื่อนย้ายลงใต้'],'高棉文化的影响':['Khmer influence','อิทธิพลเขมร'],'泰文出现':['Thai script appears','กำเนิดอักษรไทย'],'兰纳文化中心形成':['Lanna becomes a cultural centre','ล้านนาเป็นศูนย์กลางวัฒนธรรม'],'兰纳使用法堪文':['Fakkham script in Lanna','อักษรฝักขามในล้านนา'],'已知最早的经文字文献':['Earliest known Tai Tham text','เอกสารอักษรธรรมเก่าที่สุด'],'兰纳文学的黄金时代':['Golden age of Lanna letters','ยุคทองวรรณกรรมล้านนา'],'北大年宫廷改信伊斯兰教':['Patani court adopts Islam','ราชสำนักปัตตานีรับอิสลาม'],'东北部的经文字石碑':['Tai Tham inscriptions in Isan','จารึกอักษรธรรมในอีสาน'],'辣椒从美洲传入':['Chillies arrive from the Americas','พริกเข้ามาจากอเมริกา'],'马沙文咖喱':['Massaman curry','แกงมัสมั่น'],'葡式蛋黄甜点':['Portuguese egg-yolk sweets','ขนมไทยจากไข่แดงแบบโปรตุเกส'],'第一个老挝人勐':['First Lao muang on the plateau','เมืองลาวแห่งแรกในลุ่มน้ำชี'],'潮州话成为曼谷商界用语':['Teochew becomes Bangkok’s trade language','ภาษาแต้จิ๋วเป็นภาษาการค้าในกรุงเทพฯ'],'北大年被暹罗攻占':['Siam conquers Patani','สยามตีปัตตานี'],'老挝人大批迁入呵叻高原':['Lao resettled on the Khorat Plateau','ชาวลาวถูกกวาดต้อนสู่ที่ราบสูงโคราช'],'考索伊（Khao soi）':['Khao soi','ข้าวซอย'],'华人与街头小吃':['Chinese cooking and street food','อาหารจีนและอาหารริมทาง'],'“伊森”成为东北的通称':['“Isan” becomes the region’s name','“อีสาน” กลายเป็นชื่อภูมิภาค'],'义务教育法':['Compulsory Education Act','พระราชบัญญัติประถมศึกษา'],'文化法令统一国家认同':['Cultural mandates define the nation','รัฐนิยมสร้างเอกลักษณ์ชาติ'],'炒河粉（Pad Thai）':['Pad thai','ผัดไทย'],
+'1283（传统说法）':['1283 (traditional)','1283 (ตามขนบ)'],'8–11世纪':['8th–11th c.','ศตวรรษที่ 8–11'],'10–13世纪':['10th–13th c.','ศตวรรษที่ 10–13'],'14世纪':['14th c.','ศตวรรษที่ 14'],'15世纪':['15th c.','ศตวรรษที่ 15'],'15世纪（约1470年代）':['15th c. (c. 1470s)','ศตวรรษที่ 15'],'16–17世纪':['16th–17th c.','ศตวรรษที่ 16–17'],'17世纪':['17th c.','ศตวรรษที่ 17'],'18世纪末':['late 18th c.','ปลายศตวรรษที่ 18'],'1826–1828后':['after 1826–1828','หลัง 1826–1828'],'18–20世纪初':['18th–early 20th c.','ศตวรรษที่ 18–ต้น 20'],'19世纪后期':['late 19th c.','ปลายศตวรรษที่ 19'],'20世纪初':['early 20th c.','ต้นศตวรรษที่ 20'],'1930–40年代':['1930s–40s','ทศวรรษ 1930–40']});
+const gCul=root.insert('g',()=>gLab.node()).attr('id','clayer');
+let culSel=null;
+function drawCulture(){const on=$('tCul').checked&&G&&G.regions;
+ gCul.style('display',on?null:'none');svg.classed('culon',!!on);
+ if(on){gCul.selectAll('path.cz').data(G.regions,d=>d.properties.id).join('path').attr('class','cz').attr('d',path).style('fill',d=>RCOL[d.properties.id]).style('stroke',d=>RCOL[d.properties.id]).classed('on',d=>d.properties.id===culSel).on('click',(ev,d)=>{ev.stopPropagation();showRegion(d.properties.id)});
+  gCul.selectAll('text.cz-l').data(REG,d=>d[0]).join('text').attr('class','cz-l').attr('text-anchor','middle').attr('x',d=>proj(d[2])[0]).attr('y',d=>proj(d[2])[1]).style('fill',d=>RCOL[d[0]]).text(d=>T(d[1]));
+  const e=ERA[cur]||{a:-9999,b:9999};const ms=CUL.filter(c=>c[0]>=e.a&&c[0]<e.b);
+  const g=gCul.selectAll('g.cm').data(ms,d=>d[0]+d[4]).join(en=>{const g=en.append('g').attr('class','cm').style('cursor','pointer').on('click',(ev,d)=>{ev.stopPropagation();showCul(CUL.indexOf(d))});g.append('rect');g.append('text');return g});
+  g.attr('transform',d=>{const p=proj([d[8],d[9]]);return `translate(${p[0]},${p[1]})`});
+  g.select('rect').style('fill',d=>RCOL[d[2]]||'#555');g.select('text').text(d=>KIND[d[3]][0]);}
+ const e=ERA[cur];const ul=$('culs');if(!ul||!e)return;const ms=CUL.filter(c=>c[0]>=e.a&&c[0]<e.b);
+ ul.innerHTML=ms.map(c=>`<li><button data-cul="${CUL.indexOf(c)}"><b style="color:${RCOL[c[2]]||'var(--mute)'}">${esc(T(c[1]))}</b><span>${esc(T(c[4]))}${c[6]?` <small class="deb">${U('debated')}</small>`:''}</span></button></li>`).join('')||'<li style="color:var(--mute)">—</li>';
+ scaleCulture()}
+function scaleCulture(){const s=1/k;gCul.selectAll('g.cm rect').attr('x',-8*s).attr('y',-8*s).attr('width',16*s).attr('height',16*s).attr('rx',3*s);gCul.selectAll('g.cm text').style('font-size',11*s+'px').attr('dy',4*s);gCul.selectAll('text.cz-l').style('font-size',15*s+'px').style('stroke-width',3.5*s)}
+function regName(id){const r=REG.find(x=>x[0]===id);return r?T(r[1]):(LANG==='zh'?'全国':LANG==='en'?'Nationwide':'ทั่วประเทศ')}
+function showCul(i){const c=CUL[i];if(!c)return;endTrip();sel=null;cityOpen=null;
+ card(`<i hidden data-culopen="c:${i}"></i><small>${U('hCul')} · ${esc(regName(c[2]))} · ${KIND[c[3]][LI[LANG]]}</small><b><span style="color:var(--acc)">${esc(T(c[1]))}</span>　${esc(T(c[4]))}</b>${c[6]?`<p class="deb">${U('debated')}</p>`:''}${fbTag()}<p>${esc(c[5])}</p><div class="row"><button data-gy="${c[0]}">${U('goY',{y:fyL(c[0])})}</button>${c[2]!=='all'?`<button data-reg="${c[2]}">${esc(regName(c[2]))}</button>`:''}</div>${srcHtml(c[7])}`);
+ const p=proj([c[8],c[9]]);gFind.selectAll('*').remove();gFind.append('circle').attr('class','find').attr('cx',p[0]).attr('cy',p[1]).attr('r',16/k).style('stroke-width',3/k)}
+function showRegion(id){const r=REG.find(x=>x[0]===id);if(!r)return;endTrip();sel=null;cityOpen=null;culSel=id;
+ const ms=CUL.filter(c=>c[2]===id||c[2]==='all');
+ card(`<i hidden data-culopen="r:${id}"></i><small>${U('culReg')}</small><b style="color:${RCOL[id]}">${esc(T(r[1]))}</b>${fbTag()}<p><b class="ci">${U('culLang')}</b>${esc(r[3])}</p><p><b class="ci">${U('culScript')}</b>${esc(r[4])}</p><p><b class="ci">${U('culFood')}</b>${esc(r[5])}</p><p><b class="ci">${U('culHist')}</b>${esc(r[6])}</p><p class="ci2">${U('culMs')}</p><ul class="tl">${ms.map(c=>`<li><button data-cul="${CUL.indexOf(c)}"><b>${esc(T(c[1]))}</b><span>${esc(T(c[4]))}${c[6]?' *':''}</span></button></li>`).join('')}</ul><p style="font-size:13px;color:var(--mute)">${U('culNote')}${ms.some(c=>c[6])?' * '+U('debated'):''}</p>${srcHtml(r[7])}`);
+ drawCulture()}
+function culTimeline(){endTrip();endQuiz();sel=null;cityOpen=null;
+ card(`<i hidden data-culopen="t:"></i><small>${U('hCul')}</small><b>${U('culAll')}</b><ul class="tl">${CUL.map((c,i)=>`<li><button data-cul="${i}"><b style="color:${RCOL[c[2]]||'var(--acc)'}">${esc(T(c[1]))}</b><span>${esc(T(c[4]))} <small style="color:var(--mute)">· ${esc(regName(c[2]).split(' · ')[0])}${c[6]?' · '+U('debated'):''}</small></span></button></li>`).join('')}</ul><p style="font-size:13px;color:var(--mute)">${U('culTip')}</p>`)}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-cul]');if(c){showCul(+c.dataset.cul);return}const r=e.target.closest('[data-reg]');if(r){if(!$('tCul').checked){$('tCul').checked=true}showRegion(r.dataset.reg)}});
+$('tCul').onchange=()=>{if(!$('tCul').checked)culSel=null;drawCulture()};
+$('bCulAll').onclick=culTimeline;
 // 语言切换
 function applyStatic(){document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;
  document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=U(el.dataset.i)});
@@ -1017,7 +1096,8 @@ function applyStatic(){document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG))}
 function buildTicks(){$('ticks').innerHTML=ERA.map((e,i)=>`<button style="left:${(i*W+W/2)/(ERA.length*W)*100}%" data-i="${i}">${e.a<0?U('pre'):e.a}</button>`).join('')}
 function setLang(l){if(l===LANG)return;LANG=l;try{localStorage.setItem('thmap-lang',l)}catch(e){}applyStatic();if(!ERA.length)return;buildTicks();gCap.selectAll('*').remove();draw();
- if(tour)tourStep(tour.i);else if(cityOpen)showCity(cityOpen);else if(sel&&sel[0]==='e')showEv(sel[1]);else if(sel&&sel[0]==='h')showHer(sel[1]);else if(rSel)showRoute(rSel);else if(placeOpen!=null)showPlace(placeOpen);else if($('card').classList.contains('on')&&!quiz&&!trip)closeCard()}
+ const co=$('card').classList.contains('on')&&$('card').querySelector('[data-culopen]');
+ if(co){const [t,v]=co.dataset.culopen.split(':');t==='c'?showCul(+v):t==='r'?showRegion(v):culTimeline()}else if(tour)tourStep(tour.i);else if(cityOpen)showCity(cityOpen);else if(sel&&sel[0]==='e')showEv(sel[1]);else if(sel&&sel[0]==='h')showHer(sel[1]);else if(rSel)showRoute(rSel);else if(placeOpen!=null)showPlace(placeOpen);else if($('card').classList.contains('on')&&!quiz&&!trip)closeCard()}
 $('lang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)setLang(b.dataset.l)});
 applyStatic();
 
