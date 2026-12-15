@@ -532,7 +532,7 @@ document.addEventListener('click',e=>{const jy=e.target.closest('[data-jy]');if(
 // ---- 人物行迹 ----
 let trip=null,tripT=0,quiz=null;
 function endTrip(keep){clearInterval(tripT);tripT=0;if(!keep){trip=null;gTrip.selectAll('*').remove()}}
-function peopleList(){endTrip();endQuiz();card(`<small>人物行迹</small><b>选一个人物，跟着他走一遍</b><div class="plist">${PEOPLE.map(p=>`<button data-person="${p[0]}">${esc(p[1])}<small>${esc(p[2])}</small></button>`).join('')}</div>`)}
+function peopleList(){return figList();endTrip();endQuiz();card(`<small>人物行迹</small><b>选一个人物，跟着他走一遍</b><div class="plist">${PEOPLE.map(p=>`<button data-person="${p[0]}">${esc(p[1])}<small>${esc(p[2])}</small></button>`).join('')}</div>`)}
 function showTrip(id,step){
  const p=PEOPLE.find(x=>x[0]===id);if(!p)return;trip={p,step:step??0};cityOpen=null;
  const pts=p[3].map(s=>proj([+s[3],+s[2]]));
@@ -946,6 +946,7 @@ function buildKB(){const D=[];const add=(t,y,p,pl,kind)=>D.push({id:'d'+D.length
  ROUTES.forEach(r=>add(`${r.n}（${r.t}）：${r.d}`,r.da<0?null:Math.max(r.da,0),null,null,'路线'));
  TOURS.forEach(t=>t.s.forEach(s=>add(`${t.n[0]}·${s[3][0]}（${s[0]}）：${s[4][0]}`,s[0],s[1],null,'导览')));
  QUO.forEach(q=>add(`${q[3]}：${q[1]}`,q[0],null,null,'史籍'));
+ if(typeof FIG!=='undefined')FIG.forEach(f=>f[8].forEach(e=>add(`${f[1]}（${lifeL(f)}）·${e[1]}·${e[2]}：${e[7]||''}`,e[0],e[5]==null?null:[e[6],e[5]],e[5]==null?null:e[4],'人物')));
  if(typeof KINGS!=='undefined')KINGS.forEach(kk=>kk[8].forEach(e=>add(`${kk[1]}（${kk[4]}–${kk[5]>2026?'今':kk[5]}在位）·${e[1]}·${e[2]}：${e[7]}`,e[0],e[5]==null?null:[e[6],e[5]],e[5]==null?null:e[4],'国王')));
  if(typeof CUL!=='undefined'){CUL.forEach(c=>add(`${c[1]}·${c[4]}${c[6]?'（年代有争议）':''}：${c[5]}`,c[0],[c[8],c[9]],null,'文化'));REG.forEach(r=>add(`${r[1]}——语言：${r[3]}；文字：${r[4]}；饮食：${r[5]}；形成：${r[6]}`,null,r[2],null,'文化'))}
  D.forEach(d=>{d.n=norm(d.t)});return D}
@@ -1189,7 +1190,7 @@ function showKing(n,ev){const kk=KINGS.find(x=>x[0]===+n);if(!kk)return;endTrip(
  const E=kk[8];const i=ev==null?-1:+ev;
  card(`<i hidden data-kopen="${kk[0]}:${i}"></i><small>${U('bKing')} · ${U('kReign',{a:kk[4],b:kk[5]>2026?U('now'):kk[5]})}</small><b>${esc(T(kk[1]))}</b>${fbTag()}<p>${esc(kk[6])}</p><ul class="tl">${E.map((e,j)=>`<li><button data-kev="${kk[0]}:${j}" class="${j===i?'now':''}"><b>${e[0]}</b><span>${esc(T(e[2]))} <small style="color:var(--mute)">· ${esc(e[4])}${e[5]==null?'':''}</small></span></button></li>`).join('')}</ul>${i>=0?`<p class="kev"><b>${esc(E[i][1])}</b>　${esc(E[i][7])}</p>`:''}<div class="row">${kk[0]>1?`<button data-king="${kk[0]-1}">${U('kPrev')}</button>`:''}<button data-kall="1">${U('kAll')}</button>${kk[0]<10?`<button data-king="${kk[0]+1}">${U('kNext')}</button>`:''}</div>${srcHtml(['k'+kk[0],...(KEXTRA[kk[0]]||[]),'chk'])}`);
  drawKing(i)}
-function drawKing(i){gKing.selectAll('*').remove();drawKingKeys();if(!kingOpen)return;const kk=KINGS.find(x=>x[0]===kingOpen);
+function drawKing(i){gKing.selectAll('*').remove();drawKingKeys();if(!kingOpen)return;const kk=PERS(kingOpen);
  const pts=kk[8].map((e,j)=>({e,j})).filter(o=>o.e[5]!=null),seen={};
  pts.forEach(o=>{const key=o.e[5].toFixed(1)+','+o.e[6].toFixed(1),m=seen[key]=(seen[key]??-1)+1;const a=m*Math.PI/3.2,r=m?12+m*2.2:0;o.p=proj([o.e[6],o.e[5]]);o.dx=Math.cos(a)*r;o.dy=Math.sin(a)*r});
  const g=gKing.selectAll('g').data(pts).join('g').attr('class',o=>'kp'+(o.j===i?' on':'')).style('cursor','pointer').on('click',(ev,o)=>{ev.stopPropagation();showKingEv(kk[0],o.j)});
@@ -1197,12 +1198,171 @@ function drawKing(i){gKing.selectAll('*').remove();drawKingKeys();if(!kingOpen)r
  g.filter(o=>o.j===i).append('text').attr('class','kl').text(o=>o.e[0]+' '+T(o.e[2]));
  g.filter(o=>o.j===i).raise();scaleKing()}
 function scaleKing(){const s=1/k;gKing.selectAll('g.kp').attr('transform',o=>`translate(${o.p[0]+o.dx*s},${o.p[1]+o.dy*s})`);gKing.selectAll('g.kp circle').attr('r',d=>(d.j===undefined?9:9)*s);gKing.selectAll('g.kp text:not(.kl)').style('font-size',10*s+'px').attr('dy',3.5*s);gKing.selectAll('g.kp.on circle').attr('r',12*s);gKing.selectAll('text.kl').style('font-size',13*s+'px').attr('x',15*s).attr('dy',4*s).style('stroke-width',3*s)}
-function drawKingKeys(){const ks=$('keys');if(!ks||!ERA.length)return;ks.querySelectorAll('.kk').forEach(x=>x.remove());ks.classList.toggle('king',!!kingOpen);if(!kingOpen)return;const kk=KINGS.find(x=>x[0]===kingOpen);
+function drawKingKeys(){const ks=$('keys');if(!ks||!ERA.length)return;ks.querySelectorAll('.kk').forEach(x=>x.remove());ks.classList.toggle('king',!!kingOpen);if(!kingOpen)return;const kk=PERS(kingOpen);
  const a=sl.getBoundingClientRect(),b=ks.getBoundingClientRect(),x0=a.left-b.left,w=a.width;
  kk[8].forEach((e,j)=>{const bt=document.createElement('button');bt.className='kk';bt.dataset.kev=kk[0]+':'+j;bt.textContent=j+1;bt.dataset.t=e[0]+' '+T(e[2]);bt.setAttribute('aria-label',e[0]+' '+T(e[2]));bt.style.left=(x0+yearToPos(e[0])/(+sl.max)*(w-16)+8)+'px';ks.appendChild(bt)})}
-function showKingEv(n,j){const kk=KINGS.find(x=>x[0]===+n),e=kk&&kk[8][j];if(!e)return;jump(e[0]);showKing(n,j);
+function showKingEv(n,j){const kk=PERS(n),e=kk&&kk[8][j];if(!e)return;jump(e[0]);(+n>100?showFig:showKing)(n,j);
  if(e[5]!=null){const p=proj([e[6],e[5]]),r=$('mapwrap').getBoundingClientRect(),sc=Math.max(k,2.2);svg.transition().duration(700).call(zoom.transform,d3.zoomIdentity.translate(r.width/2,r.height*(mob.matches?.28:.5)).scale(sc).translate(-p[0],-p[1]))}}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-king]');if(a){showKing(a.dataset.king);return}const v=e.target.closest('[data-kev]');if(v){const [n,j]=v.dataset.kev.split(':');showKingEv(n,+j);return}if(e.target.closest('[data-kall]'))kingList()});
+// ==== 历史人物（国王以外） ====
+// [id, 中文名, 英文名, 生, 卒, 概述, 维基条目, 大事[[年,日期,标题,英文标题,地点,纬度,经度,说明]], 分组, 传说/争议标记, 关联行迹]
+const FIGS=[
+[101,'占玛黛维女王','Queen Camadevi',623,null,'传说中哈里奔猜（今南奔）的开国女王，出身罗斛（华富里）。她把孟人的佛教文化带到泰北，是北部最受尊崇的女性人物之一。生平主要见于《占玛黛维传》《胜者时鬘论》等佛教编年史，年代说法不一，多带传说色彩。','Camadevi',[
+ [659,'约659年','受邀北上治理哈里奔猜','Invited to rule Haripunchai','华富里（罗斛）',14.80,100.65,'据编年史，修行者苏德瓦建立哈里奔猜后，到罗斛请她北上为王。她乘船沿河北上。'],
+ [662,'约662年','在南奔即位','Reigns at Lamphun','南奔',18.58,99.01,'《胜者时鬘论》记她于662年即位、在位七年；其他史料有662–679年、659–688年等说法。'],
+ [1982,'1982','南奔建女王纪念像','Monument in Lamphun','南奔',18.58,99.01,'南奔市内建成占玛黛维女王纪念像；她的遗骨相传供奉在南奔占玛黛维寺的佛塔中。']],0,1],
+[102,'周达观','Zhou Daguan',null,null,'元朝温州人，1296年随使团到真腊（吴哥），住了约一年，回国后写成《真腊风土记》，是吴哥王朝最详细的同时代亲历记录。','Zhou_Daguan',[
+ [1296,'1296','随元使抵达吴哥','Arrives at Angkor with the Yuan embassy','吴哥',13.41,103.87,'元成宗派使团招谕真腊，周达观随行，在吴哥城住了约一年。'],
+ [1297,'1297','回国，写成《真腊风土记》','Returns and writes his account','吴哥',13.41,103.87,'书中记录了吴哥的城郭、宫室、宗教、物产和市井生活，也提到暹罗人与真腊的战争。']],0,0,'zhou'],
+[103,'郑和','Zheng He',1371,1433,'明朝航海家，1405–1433年七下西洋。1408年奉命出使暹罗，船队多次经过中南半岛沿海。','Zheng_He',[
+ [1405,'1405','首次下西洋','First voyage','占城',13.77,109.22,'船队从福建长乐出发，先到占城新州港，再经马六甲海峡进入印度洋。'],
+ [1408,'1408','出使暹罗','Mission to Siam','阿瑜陀耶',14.35,100.57,'据《明史·暹罗传》，永乐六年九月郑和出使暹罗，暹罗王遣使进贡。']],1,0,'zhenghe'],
+[104,'素丽瑶泰王后','Queen Suriyothai',1511,1548,'阿瑜陀耶国王摩诃查克拉帕的王后。1548年缅军进攻阿瑜陀耶，她身着戎装骑象出战，为掩护国王而战死，被视为泰国的女英雄。单挑等细节出自泰方史料，缅甸史书没有记载。','Suriyothai',[
+ [1548,'1548年','在龙披平原骑象战死','Killed in an elephant duel','阿瑜陀耶城北（龙披平原）',14.38,100.56,'缅甸莽瑞体大军围攻阿瑜陀耶。国王的战象被敌将追赶时，她驱象挡在中间，被敌将所伤身亡，同行的女儿也一起战死。'],
+ [1548,'1548年后','国王为她建塔','Chedi built in her honour','阿瑜陀耶（苏安銮寺）',14.354,100.556,'国王在苏安銮寺为她修建佛塔，今称素丽瑶泰塔。']],1,1],
+[105,'山田长政','Yamada Nagamasa',1590,1630,'日本骏河沼津人，约1612年来到阿瑜陀耶，成为日本町的首领，官至“奥亚·塞那披穆”。1630年被派任洛坤太守，同年死去，日本町随后被驱散。','Yamada_Nagamasa',[
+ [1612,'约1612','来到阿瑜陀耶','Arrives in Ayutthaya','阿瑜陀耶（日本村）',14.33,100.58,'从1617年起担任日本町的首领，町里约有一千名日本人，许多人充当王室雇佣兵。'],
+ [1630,'1630','出任洛坤太守，同年死去','Governor of Ligor; dies','洛坤',8.43,99.96,'巴萨通王篡位后，他被派往洛坤任太守。同年死去，维基百科记为被下毒，但这一说法标注为有待考证。']],1,1],
+[106,'华尔康（康斯坦丁·华尔康）','Constantine Phaulkon',1647,1688,'希腊凯法利尼亚岛人，1675年以商人身份来到暹罗，深得纳莱王信任，官至首席大臣，推动暹罗与法国结交。1688年宫廷政变中在华富里被处死。','Constantine_Phaulkon',[
+ [1675,'1675','来到暹罗','Arrives in Siam','阿瑜陀耶',14.35,100.57,'先在英国东印度公司做事，1675年来到暹罗经商，1681年起担任宫廷翻译。'],
+ [1685,'1685','出任首席大臣；法国使团来访','Chief minister; French embassy arrives','华富里',14.80,100.62,'1683–1685年任财政大臣（帕康），1685年起任首席大臣。同年法国肖蒙使团抵达暹罗。'],
+ [1688,'1688年6月5日','在华富里被处死','Executed at Lopburi','华富里',14.80,100.62,'纳莱王病重时，帕碧罗阇发动政变，5月18日逮捕华尔康，6月5日在华富里将他处死。']],1,0],
+[107,'哥沙·班','Kosa Pan',1633,1699,'纳莱王的使臣，1686年率暹罗使团出使法国，在凡尔赛宫觐见路易十四，轰动一时。后任外务与贸易大臣。','Kosa_Pan',[
+ [1686,'1686年6月–1687年3月','出使法国','Embassy to France','凡尔赛（不在图上）',null,null,'率使团乘法国船只赴法，在法国停留到1687年3月，在凡尔赛宫觐见路易十四。'],
+ [1688,'1688','出任外务与贸易大臣','Minister of Foreign Affairs and Trade','阿瑜陀耶',14.35,100.57,'帕碧罗阇登基后，任命他主管外交和贸易，直到1699年。'],
+ [1699,'1699年11月15日','失宠后去世','Dies in disgrace','阿瑜陀耶',14.35,100.57,'1699年因被怀疑忠于纳莱旧主而失宠。据荷兰史料，他于同年11月15日自尽。']],1,0],
+[108,'是勃拉','Si Prat',1650,1683,'传说中纳莱王时代的天才诗人，相传因得罪宫廷被流放洛坤并在那里被处死。传统故事在学校广为传授，但现代学者大多认为他的生平主要是后人附会的传说。','Si_Prat',[
+ [1680,'约1680（传说）','流放途中作《海之哀歌》','Kamsuan Samut (attributed)','阿瑜陀耶',14.35,100.57,'《海之哀歌》（Kamsuan Samut）相传是他在流放途中所作，被视为泰国古典诗歌的名篇，作者归属有争议。'],
+ [1683,'1683（传说）','相传在洛坤被处死','Said to be executed at Nakhon Si Thammarat','洛坤',8.43,99.96,'传说他临刑前用脚在沙上写下诅咒诗。最早的文字记载出自1767年以后的史料，而且把事情放在后来的国王时代。']],1,1],
+[109,'邦拉占村民','The villagers of Bang Rachan',null,null,'1765–1767年缅军进攻阿瑜陀耶时，信武里府邦拉占村的村民筑寨抵抗，坚持多时，最终寨子被攻破。他们是泰国最有名的民间抗敌故事。“坚守五个月”等情节属于传说，学者认为几件不同的事被合并进了这个故事。','Bang_Rachan',[
+ [1765,'1765–1766','筑寨抗击缅军','Stockade resistance','信武里（邦拉占）',14.79,100.32,'村民推举乃丹等十一位首领，多次击退缅军。乃通敏骑水牛冲阵的故事家喻户晓。'],
+ [1766,'1766（传统说法）','寨子被攻破','The stockade falls','信武里（邦拉占）',14.79,100.32,'最终寨子被缅军攻破，十一位首领中有四人战死。一年后阿瑜陀耶也陷落了。']],2,1],
+[110,'帕耶披猜（断剑将军）','Phraya Phichai Dap Hak',1741,1782,'程逸府人，以拳术投到达府太守（后来的郑信王）麾下，成为他的大将。因在一场战斗中刀断仍奋战，被称为“断剑将军”。郑信被处死后，他拒绝效忠新王，请求赴死。','Phraya_Phichai_Dap_Hak',[
+ [1741,'1741','生于程逸府','Born in Uttaradit','程逸（披猜县）',17.28,100.10,'生于今程逸府披猜县的班怀卡村。'],
+ [1767,'1767前后','投到郑信麾下','Joins Phraya Tak','达府',16.88,99.13,'在达府的拳术比赛中被郑信看中，做了他的贴身护卫，后来随他复国。'],
+ [1773,'约1773','断剑之战','The broken-sword battle','披猜（阿卡寺）',17.30,100.09,'在披猜城外抵御缅将内谬悉哈波帖的军队，一把刀折断，他仍双刀（一把断刀）苦战。程逸府今有他的纪念像。'],
+ [1782,'1782年4月7日','随郑信而死','Executed after Taksin','吞武里',13.72,100.48,'郑信被废黜处死后，他拒绝为新王效力，请求赴死。']],2,0],
+[111,'塔天卡萨蒂与塔西顺通姐妹','Thao Thep Kasattri and Thao Si Sunthon',null,null,'普吉（他朗）的两姐妹詹夫人和穆夫人。1785–1786年九军之战中，缅军从海路进攻他朗，当时城中没有太守，她们组织民众守城一个多月，迫使缅军撤退，获封爵号，被尊为民族女英雄。','Burmese–Siamese_War_(1785–1786)',[
+ [1786,'1786年2–3月','守住他朗城','Defend Thalang','普吉（他朗）',8.02,98.33,'缅军1786年2月开始攻城。姐妹俩与族人凭两门大炮坚守约一个月，缅军于3月13日撤退。英国商人莱特（槟城开埠者）也提供过火枪。'],
+ [1786,'1786','获封爵号','Granted titles','普吉（他朗）',8.02,98.33,'拉玛一世封詹夫人为“塔天卡萨蒂”，穆夫人为“塔西顺通”。普吉岛今有两姐妹的纪念像。']],2,0],
+[112,'素拉纳丽（莫夫人）','Thao Suranari (Lady Mo)',1771,1852,'呵叻副太守的夫人。1826年万象王昭阿努攻占呵叻、掳走居民，她带领被俘民众反抗脱身，获拉玛三世封为“素拉纳丽”（勇敢的女士）。维基百科指出，这个故事在1930年代的民族主义运动中可能被渲染过，各版本说法不一。','Thao_Suranari',[
+ [1826,'1826','带领被俘民众反抗','Leads captives to revolt','呵叻',14.97,102.10,'通行说法是：她借口做饭向老挝军讨来刀具，分给被俘的男子，趁老挝兵熟睡时突袭脱身。也有说法是把敌军灌醉，或在押解途中起事。'],
+ [1934,'1934年1月15日','呵叻建纪念像','Monument unveiled at Korat','呵叻（春蓬门）',14.975,102.098,'纪念像立在呵叻古城的春蓬门旁，由西拉·披巴希雕塑。']],2,1],
+[113,'顺通蒲','Sunthorn Phu',1786,1855,'曼谷王朝最著名的诗人，被称为“泰国的莎士比亚”。代表作长篇叙事诗《帕阿派玛尼》，还写了《孟克兰纪行》《金山寺纪行》等纪行诗。1986年诞辰二百周年时，被联合国教科文组织列为世界文化名人。','Sunthorn_Phu',[
+ [1786,'1786年6月26日','生于曼谷', 'Born in Bangkok','曼谷（曼谷诺伊）',13.76,100.48,'生于湄南河西岸的曼谷诺伊。'],
+ [1821,'约1821','狱中开始写《帕阿派玛尼》','Begins Phra Aphai Mani in prison','曼谷',13.75,100.49,'在拉玛二世朝任宫廷诗人，约1821年因斗殴入狱，在狱中开始写作《帕阿派玛尼》，此后连载约二十年。'],
+ [1855,'1855','去世','Death','曼谷（达令差）',13.77,100.45,'晚年为副王平克劳效力，获封“帕顺通沃汉”。1855年去世。'],
+ [1986,'1986','列为世界文化名人','UNESCO recognition','罗勇（纪念公园）',12.78,101.65,'诞辰200周年时获联合国教科文组织表彰。罗勇府有顺通蒲纪念公园。']],2,0],
+[114,'许泗漳','Khaw Soo Cheang',1797,1882,'福建漳州龙溪人，25岁南下，先到槟城，1822年来到暹罗南部，以锡矿和航运起家，1854年获任拉廊府尹，受封“拍耶纳拉廊”，是泰国名门“纳拉廊”家族的始祖。','Khaw_Soo_Cheang',[
+ [1822,'1822','从槟城来到暹罗','Moves from Penang to Siam','槟城',5.41,100.33,'25岁离开福建漳州，先到槟城谋生，1822年转到暹罗南部。'],
+ [1854,'1854','出任拉廊府尹','Governor of Ranong','拉廊',9.96,98.64,'经营锡矿开采和航运，1854年获任拉廊府尹，负责为朝廷收税，受封爵号“拍耶纳拉廊”。']],2,0],
+[115,'丹·布拉德利（布拉德利医生）','Dan Beach Bradley',1804,1873,'美国传教士医生，1835年来到曼谷。他带来印刷机，印刷了暹罗第一份官方文告，创办第一份报纸《曼谷纪事报》，并推广种痘防天花，泰国人称他“摩布拉”。','Dan_Beach_Bradley',[
+ [1835,'1835年7月18日','来到曼谷','Arrives in Bangkok','曼谷',13.75,100.49,'从新加坡带来一台印刷机，同年开始行医。'],
+ [1839,'1839','印刷王室禁鸦片令','Prints the royal opium edict','曼谷',13.75,100.49,'应国王之请印刷禁烟文告，是暹罗印刷公文的开始。'],
+ [1844,'1844–1845','创办《曼谷纪事报》','Bangkok Recorder','曼谷',13.75,100.49,'暹罗第一份报纸，按月出版。他还推广种痘，为王室子女接种。'],
+ [1873,'1873年6月23日','在曼谷去世','Dies in Bangkok','曼谷',13.75,100.49,'葬在曼谷新教公墓。']],2,0],
+[116,'西素里耶旺（川·汶纳）','Si Suriyawongse (Chuang Bunnag)',1808,1883,'权倾一时的汶纳家族领袖。协助签订《宝宁条约》，1868–1873年任朱拉隆功的摄政，主持修建帕那空奇里离宫和丹嫩沙多运河，是曼谷王朝中期最重要的大臣。','Si_Suriyawongse',[
+ [1855,'1855','促成《宝宁条约》','Brokers the Bowring Treaty','曼谷',13.75,100.49,'在父亲反对的情况下，从中斡旋促成与英国签约。'],
+ [1860,'1860','主持修建帕那空奇里离宫','Builds Phra Nakhon Khiri','碧武里',13.11,99.94,'奉命在碧武里的山上修建离宫。'],
+ [1866,'1866–1868','开凿丹嫩沙多运河','Damnoen Saduak Canal','丹嫩沙多',13.52,99.96,'监督开凿丹嫩沙多运河，即今天著名水上市场所在的运河。'],
+ [1868,'1868–1873','任朱拉隆功的摄政','Regent for Chulalongkorn','曼谷',13.75,100.49,'蒙固王去世后，15岁的朱拉隆功继位，由他摄政，直到1873年国王成年。'],
+ [1883,'1883年1月19日','去世','Death','龙仔厝（干拉汶）',13.60,100.28,'在叻丕的庄园病重，回曼谷途中在龙仔厝府去世。']],3,0],
+[117,'丹隆亲王','Prince Damrong Rajanubhab',1862,1943,'蒙固王之子，朱拉隆功的得力助手。1892–1915年任内政大臣，建立府（monthon）制，把各地纳入中央管理；又推动现代教育、国家图书馆和博物馆，著有大量史书，被称为“泰国历史学之父”。','Damrong_Rajanubhab',[
+ [1892,'1892年4月1日','出任内政大臣','Minister of the Interior','曼谷',13.75,100.49,'主持地方行政改革，设立府（monthon），地方长官改为领薪的委任官员，直到1915年。'],
+ [1932,'1932–1942','流亡槟城','Exile in Penang','槟城',5.41,100.33,'1932年革命后流亡英属马来亚的槟城，1942年回到曼谷。'],
+ [1943,'1943年12月1日','在曼谷去世','Dies in Bangkok','曼谷',13.75,100.49,'1962年诞辰百年时，成为第一位被联合国教科文组织列为世界名人的泰国人。12月1日今为“丹隆亲王纪念日”。']],3,0],
+[118,'达拉拉萨米公主','Princess Dara Rasmi',1873,1933,'清迈王英他威差亚农之女，1886年入曼谷王宫，成为朱拉隆功的妃子，1908年晋封王妃。1914年回到清迈，推动兰纳的舞蹈和文化，是兰纳与暹罗合一的象征。','Dara_Rasmi',[
+ [1873,'1873年8月26日','生于清迈王宫','Born in Chiang Mai','清迈',18.79,98.99,'父亲是清迈王英他威差亚农。'],
+ [1886,'1886','入曼谷王宫','Enters the Grand Palace','曼谷大王宫',13.751,100.492,'成为朱拉隆功的妃子，1908年晋封为王妃（Princess Consort）。'],
+ [1914,'1914年1月22日','回到清迈','Returns to Chiang Mai','清迈',18.79,98.99,'获准回清迈居住，拉玛六世为她修建达拉披隆宫。她编写北部舞剧，许多兰纳舞蹈由此搬上舞台。'],
+ [1933,'1933年12月9日','在清迈去世','Dies in Chiang Mai','清迈',18.79,98.99,'在清迈去世，享年60岁。']],3,0],
+[119,'克鲁巴西威差','Khruba Siwichai',1878,1939,'南奔府出身的兰纳高僧，在北部主持修建了一百多处寺庙、道路和桥梁。因不服曼谷僧团的统一管理多次被拘。最有名的事迹是发动信众修建上素贴山的公路。','Khruba_Siwichai',[
+ [1878,'1878年6月11日','生于南奔府','Born in Lamphun','南奔（里县）',17.80,98.95,'生于南奔府里县的班庞村。'],
+ [1920,'1920','被拘押，送往曼谷受审','Detained and sent to Bangkok','南奔',18.58,99.01,'因私自剃度僧人等问题与曼谷僧团冲突，1920年被拘押。僧王组成委员会调查后放他回乡。'],
+ [1935,'1934–1935（通行说法）','修建上素贴山的公路','Builds the road up Doi Suthep','清迈（素贴山）',18.80,98.92,'他发动信众义务修建通往素贴山双龙寺的公路，今称西威差路，路旁有他的纪念像。维基百科没有给出修路年份，这里用的是泰国的通行说法。'],
+ [1939,'1939年2月21日','去世','Death','南奔（班庞寺）',17.80,98.95,'在家乡的班庞寺去世。']],3,1],
+[120,'阿姜曼','Ajahn Mun',1870,1949,'乌汶府人，与师父阿姜骚一起开创泰国森林派禅修传统，长年在东北部和北部的山林中苦修、教学，弟子遍布全国。','Ajahn_Mun_Bhuridatta',[
+ [1893,'1893年6月12日','在乌汶出家','Ordained in Ubon','乌汶',15.24,104.85,'1870年生于乌汶府孔坚县，1893年在乌汶的莱寺受具足戒。'],
+ [1928,'1928','任清迈契迪龙寺住持','Abbot of Wat Chedi Luang','清迈',18.787,98.987,'只住了一个雨安居就辞去住持和僧阶，此后约十二年在清迈、清莱的山林中游方。'],
+ [1949,'1949年11月11日','在色军去世','Dies in Sakon Nakhon','色军',17.16,104.15,'晚年在色军府的农培森林寺教学，最后在色军城的素塔瓦寺圆寂。']],3,0],
+[121,'西拉·披巴希','Silpa Bhirasri (Corrado Feroci)',1892,1962,'意大利佛罗伦萨人，原名科拉多·费罗奇。1923年应聘来暹罗教授雕塑，1943年创办艺术大学（Silpakorn），被称为“泰国现代艺术之父”。曼谷许多著名纪念碑出自他手。','Silpa_Bhirasri',[
+ [1923,'1923','来到暹罗','Arrives in Siam','曼谷',13.75,100.49,'应宫务部艺术厅之聘来教授西方雕塑，1924年任宫廷雕塑师。'],
+ [1934,'1934','塑造素拉纳丽纪念像','Thao Suranari monument','呵叻',14.975,102.098,'此前1929年已完成拍抛佛祖纪念桥头的拉玛一世像。'],
+ [1939,'1939','民主纪念碑浮雕','Democracy Monument reliefs','曼谷（民主纪念碑）',13.757,100.502,'1942年又完成胜利纪念碑的雕塑。'],
+ [1943,'1943','创办艺术大学','Founds Silpakorn University','曼谷',13.752,100.490,'今天的艺术大学（Silpakorn）。1944年为避免被日军拘押，改用泰国名字并入籍。'],
+ [1962,'1962年5月14日','在曼谷去世','Dies in Bangkok','曼谷',13.75,100.49,'他的生日9月15日今为“西拉·披巴希日”。']],3,0],
+[122,'比里·帕侬荣','Pridi Banomyong',1900,1983,'阿瑜陀耶人，留法法学博士。1932年革命的文官领袖，创办法政大学（Thammasat），二战时任摄政并秘密组织“自由泰”抗日运动，1946年任总理。1947年政变后流亡，晚年在中国和法国度过。','Pridi_Banomyong',[
+ [1900,'1900年5月11日','生于阿瑜陀耶','Born in Ayutthaya','阿瑜陀耶',14.35,100.57,''],
+ [1932,'1932年6月24日','领导立宪革命的文官派','Civilian leader of the 1932 revolution','曼谷',13.757,100.502,'民党发动几乎不流血的政变，结束君主专制。'],
+ [1934,'1934','创办法政大学','Founds Thammasat University','曼谷（法政大学）',13.757,100.491,'1933年他的经济计划被指为共产主义而短暂流亡，1934年回国创办法政大学，任校长到1946年。'],
+ [1941,'1941–1945','任摄政，组织“自由泰”','Regent; leads the Free Thai underground','曼谷',13.75,100.49,'1941年12月16日起任摄政，在国内秘密组织抗日的“自由泰”运动并联络盟军。'],
+ [1946,'1946年3–8月','出任总理','Prime Minister','曼谷',13.75,100.49,'任期为1946年3月24日至8月23日。'],
+ [1949,'1949–1970','流亡中国','Exile in China','中国（不在图上）',null,null,'1947年11月政变后被迫出走，1949年反政变失败后到中国，1970年移居法国，1983年在巴黎郊区去世。2000年诞辰百年获联合国教科文组织纪念。']],4,0],
+[123,'銮披汶','Plaek Phibunsongkhram',1897,1964,'1932年革命的军方领袖之一，1938–1944年和1948–1957年两度任总理。他把国名改为“泰国”，颁布一系列文化法令，二战时与日本结盟。1957年被沙立推翻，流亡日本。','Plaek_Phibunsongkhram',[
+ [1938,'1938年12月16日','首次出任总理','Becomes Prime Minister','曼谷',13.75,100.49,''],
+ [1939,'1939年6月24日','国名改为“泰国”','Renames the country Thailand','曼谷',13.75,100.49,'随后陆续颁布文化法令，要求向国旗致敬、使用标准泰语、穿西式服装等。'],
+ [1941,'1940–1941','法泰战争','Franco-Thai War','马德望（柬埔寨西北部）',13.10,103.20,'1940年10月至1941年5月与维希法国争夺领土，日本调停后法国让出争议地区。'],
+ [1942,'1941–1942','与日本结盟','Alliance with Japan','曼谷',13.75,100.49,'1941年12月日军进入后签订同盟，1942年1月25日对英美宣战。'],
+ [1957,'1957年9月16日','被沙立推翻','Ousted by Sarit','曼谷',13.75,100.49,'先逃往柬埔寨，后定居日本，1964年在日本去世。']],4,0],
+[124,'社尼·巴莫','Seni Pramoj',1905,1997,'那空沙旺人，二战时任驻美公使，拒绝向美国递交宣战书，并在美国组织海外“自由泰”运动，使泰国战后免于被当作战败国。后来三度出任总理。','Seni_Pramoj',[
+ [1905,'1905年5月26日','生于那空沙旺','Born in Nakhon Sawan','那空沙旺',15.70,100.14,''],
+ [1942,'1942年1月','拒绝递交宣战书','Refuses to deliver the declaration of war','华盛顿（不在图上）',null,null,'1942年泰国对英美宣战，驻英公使递交了宣战书，他却拒绝向美国递交，并领导在美国的“自由泰”运动，直到1945年。'],
+ [1945,'1945年9月','出任总理','Prime Minister','曼谷',13.75,100.49,'1945–1946年首次任总理，1975年和1976年又两度出任。'],
+ [1976,'1976年10月6日','法政大学事件后下台','Ousted after the 6 October massacre','曼谷（法政大学）',13.757,100.491,'法政大学屠杀事件发生当天，军方发动政变，迫使他下台。']],4,0],
+[125,'西巫拉帕（古腊·赛巴立）','Siburapha (Kulap Saipradit)',1906,1974,'现代泰国小说的开创者之一，笔名“西巫拉帕”。1929年组织“君子社”，代表作《画中情思》（1937）。1952年因政治原因入狱，1958年访华期间国内发生政变，从此留居中国，1974年在北京去世。','Kulap_Saipradit',[
+ [1929,'1929','组织“君子社”','Founds the Suphapburut group','曼谷',13.75,100.49,'和朋友组成出版团体“君子社”，后来进入新闻业。'],
+ [1937,'1937','发表《画中情思》','Behind the Painting','曼谷',13.75,100.49,'被视为他最出色的爱情小说。'],
+ [1952,'1952–1957','入狱','Imprisoned','曼谷',13.75,100.49,'1952年11月10日与一百多人一同被捕，被控叛国，1957年2月获释。'],
+ [1958,'1958–1974','留居中国','Lives in China','北京（不在图上）',null,null,'1958年率作家代表团访华期间国内发生政变，此后留在中国，1974年在北京去世。']],4,0],
+[126,'佛使比丘','Buddhadasa Bhikkhu',1906,1993,'素叻他尼府猜耶人，20世纪泰国影响最大的佛教思想家。1932年在家乡创办解脱自在园，倡导回归佛陀本意、重视当下的修行，提出“法的社会主义”，对泰国知识界影响深远。','Buddhadasa',[
+ [1906,'1906年5月27日','生于猜耶','Born in Chaiya','猜耶',9.39,99.20,''],
+ [1926,'1926','出家，赴曼谷求学','Ordained; studies in Bangkok','曼谷',13.75,100.49,'对曼谷僧团的风气失望，回到家乡。'],
+ [1932,'1932','创办解脱自在园','Founds Suan Mokkh','猜耶（解脱自在园）',9.36,99.18,'在家乡附近的林中建立道场，晚年又设立国际法舍，接待各国来访者。1993年去世。']],4,0],
+[127,'沙立·他那叻','Sarit Thanarat',1908,1963,'陆军元帅，1957年推翻銮披汶，1958年再次政变后废除宪法、解散国会，1959–1963年任总理。他实行独裁统治，同时推动基础设施和经济发展，并与美国结盟反共。','Sarit_Thanarat',[
+ [1957,'1957年9月','推翻銮披汶','Coup against Phibun','曼谷',13.75,100.49,''],
+ [1958,'1958年10月20日','第二次政变','Second coup','曼谷',13.75,100.49,'中止宪法，解散国会，禁止政党活动。'],
+ [1959,'1959年2月','出任总理','Prime Minister','曼谷',13.75,100.49,'任期到1963年12月8日他去世为止，期间重视基础设施、农业和工业化，并与美国结盟反共。']],4,0],
+[128,'克立·巴莫','Kukrit Pramoj',1911,1995,'社尼·巴莫之弟，作家、报人和政治家。创办《沙炎叻报》，长篇小说《四朝代》描写一位贵族女性经历拉玛五世到八世的一生。1975–1976年任总理，任内与中华人民共和国建交。','Kukrit_Pramoj',[
+ [1911,'1911年4月20日','生于信武里','Born in Sing Buri','信武里（因武里）',15.02,100.33,''],
+ [1950,'1950','连载《四朝代》','Four Reigns serialised','曼谷',13.75,100.49,'在他创办的《沙炎叻报》上连载，后来成为泰国最受欢迎的长篇小说之一。'],
+ [1975,'1975','任总理，与中国建交','Prime Minister; ties with China','曼谷',13.75,100.49,'1975年3月14日至1976年4月20日任总理，任内与中华人民共和国建立外交关系。1985年获“国家艺术家”称号。']],4,0],
+[129,'炳·廷素拉暖','Prem Tinsulanonda',1920,2019,'宋卡人，陆军将领。1980–1988年任总理，以招安政策结束了泰共的武装斗争。1998–2019年任枢密院主席，2016年普密蓬国王去世后短期任摄政。','Prem_Tinsulanonda',[
+ [1920,'1920年8月26日','生于宋卡','Born in Songkhla','宋卡',7.19,100.59,''],
+ [1980,'1980年3月3日','出任总理','Prime Minister','曼谷',13.75,100.49,'任期到1988年8月4日。他与泰共谈判并实行大赦，许多当年进山的学生回到城市，1980年代武装冲突结束。'],
+ [1998,'1998–2019','任枢密院主席','President of the Privy Council','曼谷',13.75,100.49,'2016年10月13日至12月1日任摄政。2019年5月26日去世，享年98岁。']],4,0],
+[130,'他信·西那瓦','Thaksin Shinawatra',1949,null,'清迈人，祖籍广东丰顺的客家人。电信业起家，2001–2006年任总理，推出“30铢看病”等政策。2006年被军事政变推翻，此后流亡约15年，2023年回国服刑。他是当代泰国最受争议的政治人物，支持者和反对者的分歧至今影响泰国政治。','Thaksin_Shinawatra',[
+ [1949,'1949年7月26日','生于清迈','Born in Chiang Mai','清迈（讪甘烹）',18.75,99.12,'祖先是从广东丰顺移民来的客家人。'],
+ [2001,'2001年2月9日','出任总理','Prime Minister','曼谷',13.75,100.49,'2002年推出全民医保的“30铢看病”计划。'],
+ [2006,'2006年9月19日','被军事政变推翻','Ousted in a coup','曼谷',13.75,100.49,'政变发生时他在纽约，此后自我流亡约15年。'],
+ [2023,'2023年8月22日','回国服刑','Returns and is jailed','曼谷',13.75,100.49,'回国后服刑，刑期经王室特赦由8年减为1年，2024年2月假释。2025年9月9日最高法院裁定他须入狱服刑一年；2026年5月获释。']],5,1],
+[131,'素拉·西瓦拉','Sulak Sivaraksa',1933,null,'曼谷人，社会批评家和佛教学者，“入世佛教”运动的代表人物。主编《社会科学评论》，1989年创立国际入世佛教网络，1995年获“正确生活方式奖”。他多次因言论被控，又多次脱罪。','Sulak_Sivaraksa',[
+ [1933,'1933年3月27日','生于曼谷','Born in Bangkok','曼谷',13.75,100.49,''],
+ [1968,'1968','《社会科学评论》成为思想重镇','Social Science Review','曼谷',13.75,100.49,'他回国后主编的这份杂志到1968年被称为“国家的思想之声”。同年创立沙提拉高色－那卡巴第巴基金会。'],
+ [1989,'1989','创立国际入世佛教网络','Founds INEB','曼谷',13.75,100.49,'达赖喇嘛、一行禅师等人都曾担任赞助人。'],
+ [1995,'1995','获“正确生活方式奖”','Right Livelihood Award','曼谷',13.75,100.49,'被称为“另类诺贝尔奖”，表彰他以民主、正义和文化为根基的发展理念。']],5,0],
+[132,'诗纳卡琳（王太后）','Princess Srinagarindra',1900,1995,'暖武里平民出身，在诗里拉医院学习护理，1920年嫁给玛希敦亲王，是拉玛八世和拉玛九世的母亲，人称“颂德雅”（王祖母）。晚年致力于偏远山区的医疗和教育，创办流动医疗队，发展北部的皇太后山项目。','Srinagarindra',[
+ [1900,'1900年10月21日','生于暖武里','Born in Nonthaburi','暖武里',13.86,100.51,''],
+ [1916,'1913–1916','在诗里拉医院学习护理','Trains as a nurse at Siriraj','曼谷（诗里拉医院）',13.758,100.486,'1920年9月10日与玛希敦亲王成婚。'],
+ [1969,'1969','创办流动医疗志愿队','Founds the Princess Mother\'s Medical Volunteers','清迈',18.79,98.99,'在清迈创办医疗志愿队，1974年成立“飞行医生”基金会，深入偏远地区巡诊。'],
+ [1988,'1988','开发皇太后山（Doi Tung）','Doi Tung Development Project','清莱（皇太后山）',20.33,99.83,'1988年起推动皇太后山发展项目，改善山区居民的生计，同年11月23日入住山上的行宫。1995年7月18日去世。']],4,0]
+];
+const LIFE={101:'约7世纪（传说）',102:'13–14世纪',109:'1765–1767',111:'18世纪'};
+// 统一成与 KINGS 相同的结构：[id,中文,英文,泰文,生,卒,概述,条目,大事,分组,标记,行迹]
+const FIG=FIGS.map(f=>[f[0],f[1],f[2],f[2],f[3],f[4],f[5],f[6],f[7].sort((x,y)=>x[0]-y[0]),f[8],f[9],f[10]]);
+const FGRP=[['古代与素可泰、兰纳','Early kingdoms, Sukhothai and Lanna','ยุคต้น สุโขทัย ล้านนา'],['阿瑜陀耶','Ayutthaya','อยุธยา'],['吞武里与曼谷王朝前期','Thonburi and early Bangkok','ธนบุรีและรัตนโกสินทร์ตอนต้น'],['改革与近代','Reform and modern Siam','ยุคปฏิรูป'],['1932年以后','After 1932','หลัง พ.ศ. 2475'],['当代','Today','ปัจจุบัน']];
+FIG.forEach(f=>{SRC['f'+f[0]]=[f[7].replace(/_/g,' ').replace(/%E2%80%93/g,'–')+'（维基百科）','https://en.wikipedia.org/wiki/'+encodeURI(f[7]).replace(/%25/g,'%')];TR[f[1]]=[f[2],f[2]];f[8].forEach(e=>{TR[e[2]]=[e[3],e[3]]})});
+FIG.forEach(f=>f[8].forEach(e=>{if(!TR[e[2]])TR[e[2]]=[e[3],e[3]]}));
+Object.assign(UI,{people:['历史人物','Historical figures','บุคคลสำคัญ'],fTitle:['国王以外的重要人物','Key figures besides the kings','บุคคลสำคัญนอกจากพระมหากษัตริย์'],fPick:['选一位人物，查看生平大事。地图和时间轴会标出相关的地点和年份。','Pick a person to see key moments of their life, marked on the map and timeline.','เลือกบุคคลเพื่อดูเหตุการณ์สำคัญบนแผนที่และเส้นเวลา'],fJour:['完整行迹（自动播放）','Full journeys (auto-play)','เส้นทางเต็ม'],fLife:['生卒 {l}','Life {l}','ชีวิต {l}'],fLeg:['部分事迹带传说色彩或有争议','Partly legendary or disputed','บางส่วนเป็นตำนานหรือยังถกเถียง'],fAll:['人物列表','All figures','รายชื่อทั้งหมด'],fTrip:['看完整行迹','Follow the journey','ดูเส้นทาง']});
+const PERS=n=>{n=+n;return n>100?FIG.find(x=>x[0]===n):KINGS.find(x=>x[0]===n)};
+function lifeL(f){if(LIFE[f[0]])return LANG==='zh'?LIFE[f[0]]:{101:'7th c. (legend)',102:'13th–14th c.',109:'1765–1767',111:'18th c.'}[f[0]];return `${f[4]??'?'}–${f[5]??''}`}
+function figList(){endTrip();endQuiz();sel=null;cityOpen=null;kingOpen=null;drawKing();
+ const groups=FGRP.map((g,i)=>[g,FIG.filter(f=>f[9]===i).sort((a,b)=>(a[4]??a[8][0][0])-(b[4]??b[8][0][0]))]);
+ card(`<i hidden data-kopen="f0"></i><small>${U('people')}</small><b>${U('fTitle')}</b><p style="font-size:14px;color:var(--mute)">${U('fPick')}</p>${groups.map(([g,fs])=>`<p class="ci2">${esc(g[LI[LANG]])}</p><div class="plist">${fs.map(f=>`<button data-fig="${f[0]}">${esc(T(f[1]))}${f[10]?' *':''}<small>${esc(lifeL(f))}</small></button>`).join('')}</div>`).join('')}<p style="font-size:13px;color:var(--mute)">* ${U('fLeg')}</p><p class="ci2">${U('fJour')}</p><div class="plist">${PEOPLE.map(p=>`<button data-person="${p[0]}">${esc(T(p[1]))}<small>${esc(p[2])}</small></button>`).join('')}</div>`)}
+function showFig(n,ev){const f=PERS(n);if(!f||f[0]<100)return;endTrip();endQuiz();sel=null;cityOpen=null;kingOpen=f[0];
+ const E=f[8],i=ev==null?-1:+ev,ord=FIG.slice().sort((a,b)=>a[9]-b[9]||(a[4]??a[8][0][0])-(b[4]??b[8][0][0])),p=ord.indexOf(f);
+ card(`<i hidden data-kopen="f${f[0]}:${i}"></i><small>${U('people')} · ${esc(FGRP[f[9]][LI[LANG]])} · ${U('fLife',{l:lifeL(f)})}</small><b>${esc(T(f[1]))}</b>${f[10]?`<p class="deb">${U('fLeg')}</p>`:''}${fbTag()}<p>${esc(f[6])}</p><ul class="tl">${E.map((e,j)=>`<li><button data-kev="${f[0]}:${j}" class="${j===i?'now':''}"><b>${e[0]}</b><span>${esc(T(e[2]))} <small style="color:var(--mute)">· ${esc(e[4])}</small></span></button></li>`).join('')}</ul>${i>=0?`<p class="kev"><b>${esc(E[i][1])}</b>　${esc(E[i][7]||T(E[i][2]))}</p>`:''}<div class="row">${p>0?`<button data-fig="${ord[p-1][0]}">${U('kPrev')}</button>`:''}<button data-fall="1">${U('fAll')}</button>${f[11]?`<button data-person="${f[11]}">${U('fTrip')}</button>`:''}${p<ord.length-1?`<button data-fig="${ord[p+1][0]}">${U('kNext')}</button>`:''}</div>${srcHtml(['f'+f[0],...(f[0]===103?['zh']:f[0]===102?['zhou']:[])])}`);
+ drawKing(i)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-fig]');if(a){showFig(a.dataset.fig);return}if(e.target.closest('[data-fall]'))figList()});
 // 语言切换
 function applyStatic(){document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;
  document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=U(el.dataset.i)});
@@ -1214,7 +1374,7 @@ function buildTicks(){$('ticks').innerHTML=ERA.map((e,i)=>`<button style="left:$
 function setLang(l){if(l===LANG)return;LANG=l;try{localStorage.setItem('thmap-lang',l)}catch(e){}applyStatic();if(!ERA.length)return;buildTicks();gCap.selectAll('*').remove();draw();
  const co=$('card').classList.contains('on')&&$('card').querySelector('[data-culopen]');
  const ko=$('card').classList.contains('on')&&$('card').querySelector('[data-kopen]');
- if(ko){const [n,j]=ko.dataset.kopen.split(':');+n?showKing(n,j==null||+j<0?null:+j):kingList()}else if(co){const [t,v]=co.dataset.culopen.split(':');t==='c'?showCul(+v):t==='r'?showRegion(v):culTimeline()}else if(tour)tourStep(tour.i);else if(cityOpen)showCity(cityOpen);else if(sel&&sel[0]==='e')showEv(sel[1]);else if(sel&&sel[0]==='h')showHer(sel[1]);else if(rSel)showRoute(rSel);else if(placeOpen!=null)showPlace(placeOpen);else if($('card').classList.contains('on')&&!quiz&&!trip)closeCard()}
+ if(ko){let [n,j]=ko.dataset.kopen.split(':');const jj=j==null||+j<0?null:+j;if(n[0]==='f'){n=n.slice(1);+n?showFig(n,jj):figList()}else +n?showKing(n,jj):kingList()}else if(co){const [t,v]=co.dataset.culopen.split(':');t==='c'?showCul(+v):t==='r'?showRegion(v):culTimeline()}else if(tour)tourStep(tour.i);else if(cityOpen)showCity(cityOpen);else if(sel&&sel[0]==='e')showEv(sel[1]);else if(sel&&sel[0]==='h')showHer(sel[1]);else if(rSel)showRoute(rSel);else if(placeOpen!=null)showPlace(placeOpen);else if($('card').classList.contains('on')&&!quiz&&!trip)closeCard()}
 $('lang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)setLang(b.dataset.l)});
 applyStatic();
 

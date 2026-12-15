@@ -16,7 +16,7 @@
 - **世界遗产与大事件**：地图上标出泰国及邻国的世界遗产和重要事件，点击查看介绍和出处。
 - **文化与语言**：把泰国分为北部兰纳、东北伊森、中部暹罗、南部、极南三府马来穆斯林五个文化区，介绍各区的语言、文字和文化特色；另有 24 个文化里程碑（语言、文字、宗教、饮食、文化，从班清稻作到现代），可按「文化时间线」浏览，有争议的说法会注明，并附出处。
 - **十王大事**：曼谷王朝（却克里王朝）拉玛一世到拉玛十世，每位国王一张在位卡片，重大事件同时标在地图和时间轴上。
-- **人物行迹**：跟着纳黎萱、郑信（达信）、蒙固（拉玛四世）、郑和走一遍他们的路线。
+- **历史人物**：32 位国王以外的重要人物，各有生平卡片，一生的大事标在地图和时间轴上；还可以跟着纳黎萱、郑信（达信）、蒙固（拉玛四世）、郑和走一遍他们的路线。
 - **故事导览**：三条可自动播放的导览（阿瑜陀耶四百年、曼谷王朝的现代化、泰缅百年战争），每条 8 站。
 - **中暹交往航线**：扶南遣使、宋代贸易、周达观出使真腊、明代朝贡、郑和下西洋、清代帆船与大米贸易、潮州红头船等 7 条路线。
 - **地名搜索**：约 50 个古今地名，可用中文（简繁皆可）、泰文、英文搜索，例如输入「罗斛」「大城」「Lopburi」。
@@ -103,7 +103,7 @@ python3 tools/build.py     # 输出 ./geo.json
 
 **Thailand History Time Machine** is an interactive map of Thai history. Drag the timeline from 2000 BCE to today and watch the kingdoms of Thailand and mainland Southeast Asia (Funan, Dvaravati, Chenla and Angkor, Sukhothai, Lan Na, Ayutthaya, Thonburi, Rattanakosin, plus Burma, Laos, Cambodia, Vietnam and the Malay states) rise and fall, with capitals, key events and World Heritage sites on the map.
 
-Features: an AI Q&A panel (answers with Claude when opened on claude.ai; elsewhere it falls back to keyword search over the site's own data, no API key needed), 18 eras with sub-phases, ghost borders of the previous era, reigning monarchs with Buddhist Era dates, 16 city history cards with sources, a culture & language layer (five cultural regions: Lan Na, Isan, Central Siamese, Southern, Malay-Muslim deep south; 24 cultural milestones with sources), a Chakri kings mode (Rama I–X reign cards with key events on the map and timeline), person journeys (Naresuan, Taksin, Mongkut, Zheng He), three guided story tours, seven China–Siam routes, place search in Chinese, Thai and English, a place quiz, a Chinese / Thai / English interface, shareable URLs and a mobile layout.
+Features: an AI Q&A panel (answers with Claude when opened on claude.ai; elsewhere it falls back to keyword search over the site's own data, no API key needed), 18 eras with sub-phases, ghost borders of the previous era, reigning monarchs with Buddhist Era dates, 16 city history cards with sources, a culture & language layer (five cultural regions: Lan Na, Isan, Central Siamese, Southern, Malay-Muslim deep south; 24 cultural milestones with sources), a Chakri kings mode (Rama I–X reign cards with key events on the map and timeline), 32 historical figures beyond the kings with life events on the map and timeline, person journeys (Naresuan, Taksin, Mongkut, Zheng He), three guided story tours, seven China–Siam routes, place search in Chinese, Thai and English, a place quiz, a Chinese / Thai / English interface, shareable URLs and a mobile layout.
 
 **Run it locally:** `python3 -m http.server 8000` in the repository folder, then open http://localhost:8000 (opening the file directly can't load `geo.json`). An internet connection is needed for d3.js and fonts.
 
