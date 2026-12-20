@@ -61,6 +61,13 @@ ul{list-style:none;margin:0;padding:0}
 #evs li button b,#culs li button b{color:var(--acc);font-weight:600}
 #evs li button.on,#hers li button.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}
 svg.culon #gpol,svg.culon .lbl{opacity:.45}
+path.cmv{fill:none;stroke:#7a2e1a;stroke-opacity:.55;vector-effect:none}path.cmv.on{stroke-opacity:1}
+circle.cmc{fill:#fff;stroke:#7a2e1a}circle.cmc.on{fill:#7a2e1a}
+text.cml{font-weight:700;fill:#7a2e1a;paint-order:stroke;stroke:light-dark(#fffdf6,#1d2322);stroke-linejoin:round;pointer-events:none}
+text.cth{fill:var(--ink);paint-order:stroke;stroke:light-dark(#fffdf6,#1d2322);stroke-linejoin:round;pointer-events:none}
+tspan.th{font-weight:400;fill:var(--mute)}
+#cmp{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}#cmp div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:6px;padding:2px 0}#cmp span:first-child{color:var(--mute)}#cmp b{font-weight:600}
+.plist button.ok{background:color-mix(in srgb,#2f7d5b 18%,transparent);border-color:#2f7d5b}.plist button.bad{background:color-mix(in srgb,#a33 15%,transparent);border-color:#a33}
 g.kp circle{fill:#b8860b;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}g.kp.on circle{fill:#7a2e1a}
 g.kp text{fill:#fff;stroke:none;text-anchor:middle;font-weight:700;pointer-events:none}g.kp text.kl{fill:var(--ink);text-anchor:start;paint-order:stroke;stroke:light-dark(#fffdf6,#1d2322);stroke-linejoin:round}
 #keys.king button:not(.kk){opacity:.25}#keys button.kk{border-radius:50%;background:#b8860b;color:#fff;font-weight:700;font-size:10px;z-index:1}
@@ -81,7 +88,7 @@ g.cm rect{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}g.cm tex
 .trip{fill:none;stroke:#7a2e1a;stroke-width:2.4;stroke-dasharray:7 5;pointer-events:none}
 .stop{fill:#7a2e1a;stroke:#fff;stroke-width:1.5;cursor:pointer}.stop.on{fill:var(--acc)}
 .stopn{fill:#fff;font-size:10px;font-weight:600;pointer-events:none;stroke:none!important}
-.quiz #klayer,.quiz #clayer,.quiz #rlayer,.quiz .capg,.quiz .lbl,.quiz .city,.quiz #hlayer,.quiz .ev,.quiz .cap{display:none}
+.quiz #cmlayer,.quiz #klayer,.quiz #clayer,.quiz #rlayer,.quiz .capg,.quiz .lbl,.quiz .city,.quiz #hlayer,.quiz .ev,.quiz .cap{display:none}
 .qg{fill:#7a2e1a}.qt{fill:var(--acc);stroke:#fff;stroke-width:2}.ql{stroke:var(--ink);stroke-dasharray:4 3;stroke-width:1.5}
 #card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #rul{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}#rul div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:6px;padding:2px 0}#rul span:first-child{color:var(--mute)}#rul b{font-weight:600}#rul small{color:var(--mute)}
@@ -185,13 +192,16 @@ input[type=range]{touch-action:pan-y}
  <h2 id="eraH"></h2>
  <p id="sum"></p>
  <div id="rul" aria-live="polite"></div>
- <div class="modes"><button id="bAsk" data-i="ask" class="ask">AI 问答</button><button id="bTour" data-i="tour">故事导览</button><button id="bPeople" data-i="people">人物行迹</button><button id="bQuiz" data-i="quiz">地名小测验</button><button id="bKing" data-i="bKing" data-kall="1">十王大事</button></div>
+ <div id="cmp"></div>
+ <div class="modes"><button id="bAsk" data-i="ask" class="ask">AI 问答</button><button id="bTour" data-i="tour">故事导览</button><button id="bPeople" data-i="people">历史人物</button><button id="bLp" data-i="lp">学习路线</button><button id="bCapM" data-i="capm">迁都动画</button><button id="bQuiz" data-i="quiz">地名小测验</button><button id="bKing" data-i="bKing" data-kall="1">十王大事</button></div>
  <div id="card" aria-live="polite"></div>
  <div class="tog">
   <label><input type="checkbox" id="tHer" checked><span data-i="tHer">世界遗产与遗址</span></label>
   <label><input type="checkbox" id="tCap" checked><span data-i="tCap">都城与城市</span></label>
   <label><input type="checkbox" id="tRt" checked><span data-i="tRt">中暹交流路线</span></label>
   <label><input type="checkbox" id="tCul"><span data-i="tCul">文化与语言</span></label>
+  <label><input type="checkbox" id="tWar" checked><span data-i="tWar">战争进军路线</span></label>
+  <label><input type="checkbox" id="tBi"><span data-i="tBi">中泰双语地名</span></label>
   <label><input type="checkbox" id="tGh" checked><span data-i="tGh">上一时期边界（虚线）</span></label>
   <label><input type="checkbox" id="tBor"><span data-i="tBor">现代国界</span></label>
  </div>
@@ -500,7 +510,7 @@ function render(force){
  cg.attr('transform',d=>{const p=proj([d[2],d[1]]);return `translate(${p[0]},${p[1]})`});
  const hs=$('tHer').checked?HER.filter(h=>year>=h[3]):[];
  gHer.selectAll('path').data(hs,d=>d[0]).join('path').style('fill',d=>year<=h4(d)?'#d4a52a':'light-dark(#b8b2a2,#55605f)').attr('stroke','#5a4410').attr('stroke-width',1).attr('vector-effect','non-scaling-stroke').style('cursor','pointer').on('click',(ev,d)=>showHer(HER.indexOf(d))).each(function(d){const p=proj([d[2],d[1]]);this.dataset.x=p[0];this.dataset.y=p[1]});
- drawRoutes();if(typeof drawCulture==="function")drawCulture();scaleMarks();
+ drawRoutes();if(typeof drawCulture==="function")drawCulture();if(typeof drawCmp==="function"){drawCmp();drawBi()}scaleMarks();
  sl.setAttribute('aria-valuetext',yrL(year)+' '+T(ERA[cur].title));
 }
 const h4=d=>d[4];
@@ -513,7 +523,7 @@ function scaleMarks(){
  gLab.selectAll('text').style('stroke-width',3*s);
  gEv.selectAll('circle').attr('r',d=>(sel&&sel[0]==='e'&&EV[sel[1]]===d?9:6)*s);
  gHer.selectAll('path').attr('d',function(){const x=+this.dataset.x,y=+this.dataset.y,r=6*s;return `M${x},${y-r}L${x+r},${y}L${x},${y+r}L${x-r},${y}Z`});
- if(typeof scaleRoutes==='function')scaleRoutes();if(typeof scaleCulture==='function')scaleCulture();if(typeof scaleKing==='function')scaleKing();
+ if(typeof scaleRoutes==='function')scaleRoutes();if(typeof scaleCulture==='function')scaleCulture();if(typeof scaleKing==='function')scaleKing();if(typeof scaleCapM==='function'){scaleCapM();scaleBi()}
 }
 function hi(n){gPol.classed('dim',!!n);gPol.selectAll('g.era .pol').classed('hi',d=>d.properties.name===n);document.querySelectorAll('#pols li').forEach(l=>l.classList.toggle('hi',l.dataset.n===n))}
 function focusPol(n){const fs=curF.filter(f=>f.properties.name===n);if(!fs.length)return;const b=path.bounds({type:'FeatureCollection',features:fs}),r=$('mapwrap').getBoundingClientRect(),s=Math.max(1,Math.min(6,.8/Math.max((b[1][0]-b[0][0])/r.width,(b[1][1]-b[0][1])/r.height)));svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(r.width/2,r.height/2).scale(s).translate(-(b[0][0]+b[1][0])/2,-(b[0][1]+b[1][1])/2));showPol(fs[0].properties)}
@@ -522,9 +532,9 @@ function jump(y){stop();year=y;sl.value=yearToPos(y);render();saveHash()}
 let cityOpen=null;
 function showCity(n){const c=CITY.find(x=>x[0]===n);if(!c||quiz)return;endTrip();cityOpen=n;sel=null;saveHash();const capNow=CAP.filter(x=>x[0].startsWith(n)&&year>=x[3]&&year<x[4]).length;card(`<small>${U('cityH')}${capNow?' · '+U('capNow'):''}</small><b>${esc(T(c[0]))}</b>${fbTag()}<ul class="tl">${c[3].map(e=>`<li><button data-jy="${e[0]}" class="${year>=e[0]&&(c[3].find(z=>z[0]>e[0])?.[0]??9999)>year?'now':''}"><b>${esc(T(e[1]))}</b><span>${esc(e[2])}</span></button></li>`).join('')}</ul><p style="font-size:13px;color:var(--mute)">${U('cityTip')}</p>${srcHtml(srcOf(c[3].map(e=>e[2]).join('')+c[0]))}`)}
 let placeOpen=null,placeCard=false;
-function card(h){if(!placeCard)placeOpen=null;if(typeof tour!=='undefined'&&tour&&!tourCard)endTour();const c=$('card');c.innerHTML='<span class="grab" aria-hidden="true"></span><button class="x" aria-label="'+U('close')+'">×</button>'+h;c.classList.add('on');if(typeof kingOpen!=='undefined'&&kingOpen&&!h.includes('data-kopen')){kingOpen=null;gKing.selectAll('*').remove();drawKingKeys()}if(c.scrollIntoView&&ERA.length&&!(window.matchMedia&&matchMedia('(max-width:700px)').matches)){const r=c.getBoundingClientRect(),a=c.closest('aside');if(a&&(r.top<a.getBoundingClientRect().top||r.top>innerHeight-80))c.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function card(h){if(!placeCard)placeOpen=null;if(typeof tour!=='undefined'&&tour&&!tourCard)endTour();const c=$('card');c.innerHTML='<span class="grab" aria-hidden="true"></span><button class="x" aria-label="'+U('close')+'">×</button>'+h;c.classList.add('on');if(typeof capm!=='undefined'&&capm&&!h.includes('data-capm'))endCapM();if(typeof lq!=='undefined'&&lq&&!h.includes('data-lpopen'))lq=null;if(typeof kingOpen!=='undefined'&&kingOpen&&!h.includes('data-kopen')){kingOpen=null;gKing.selectAll('*').remove();drawKingKeys()}if(c.scrollIntoView&&ERA.length&&!(window.matchMedia&&matchMedia('(max-width:700px)').matches)){const r=c.getBoundingClientRect(),a=c.closest('aside');if(a&&(r.top<a.getBoundingClientRect().top||r.top>innerHeight-80))c.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function showEv(n,j){const x=EV[n];if(j&&(x[0]<ERA[cur].a||x[0]>=ERA[cur].b||x[0]!==year))jump(x[0]);sel=['e',n];cityOpen=null;endTrip();saveHash();card(`<small>${esc(T(x[1]))}</small><b>${esc(T(x[2]))}</b>${x[5]?`<p>${esc(T(x[5]))}</p>`:''}${quoHtml(x[0])}${srcHtml([...srcOf(x[2]+x[5]),...QUO.filter(q=>q[0]===x[0]).map(q=>q[2])])}`);mark('#evs [data-ev]','ev',n);scaleMarks()}
-function showHer(n){const h=HER[n];sel=['h',n];cityOpen=null;endTrip();saveHash();card(`<small>${h[5]?U('whsY',{y:h[5]}):U('sig')}</small><b>${esc(T(h[0]))}</b>${fbTag()}<p>${esc(h[6])}</p>${srcHtml(h[0].includes('洛坤')?['whs','prd']:h[5]?['whs','doc']:['doc','th'])}`);mark('#hers [data-h]','h',n)}
+function showHer(n){const h=HER[n];sel=['h',n];cityOpen=null;endTrip();saveHash();card(`<small>${h[5]?U('whsY',{y:h[5]}):U('sig')}</small><b>${esc(T(h[0]))}</b>${fbTag()}<p>${esc(h[6])}</p>${herPhoto(h)}${srcHtml(h[0].includes('洛坤')?['whs','prd']:h[5]?['whs','doc']:['doc','th'])}`);mark('#hers [data-h]','h',n)}
 function showPol(p){sel=null;cityOpen=null;endTrip();saveHash();card(`<small>${esc(T(ERA[cur].title))}</small><b>${esc(T(p.name))}</b>${p.v?`<p>${esc(U('vasP',{v:T(p.v)}))}</p>`:''}<p style="font-size:13px;color:var(--mute)">${U('polNote')}</p>${srcHtml(['doc',...srcOf(p.name)])}`)}
 function mark(q,a,n){document.querySelectorAll(q).forEach(b=>b.classList.toggle('on',+b.dataset[a]===n))}
 document.addEventListener('click',e=>{const jy=e.target.closest('[data-jy]');if(jy){const n=cityOpen;jump(+jy.dataset.jy);showCity(n);return}const b=e.target.closest('[data-ev]');if(b)showEv(+b.dataset.ev,1);const h=e.target.closest('[data-h]');if(h)showHer(+h.dataset.h)});
@@ -686,7 +696,7 @@ const gRoute=root.insert('g',()=>gHer.node()).attr('id','rlayer');
 const rline=d3.line().curve(d3.curveCatmullRom.alpha(.5));
 let rSel=null;
 function drawRoutes(){
- const rs=$('tRt').checked?ROUTES.filter(r=>year>=r.da&&year<=r.db):[];
+ const rs=ROUTES.filter(r=>(r.w?$('tWar').checked:$('tRt').checked)&&year>=r.da&&year<=r.db);
  if(rSel&&!rs.find(r=>r.id===rSel))rSel=null;
  gRoute.selectAll('g.rt').data(rs,d=>d.id).join(en=>{const g=en.append('g').attr('class','rt').style('cursor','pointer');g.on('click',(ev,d)=>{ev.stopPropagation();showRoute(d.id)});return g})
   .classed('on',d=>d.id===rSel)
@@ -699,12 +709,12 @@ function drawRoutes(){
  scaleRoutes()}
 function scaleRoutes(){const s=1/k;gRoute.selectAll('path.rl').attr('stroke-width',d=>2.4*s).attr('stroke-dasharray',`${9*s} ${5*s}`);gRoute.selectAll('g.on path.rl').attr('stroke-width',4*s);gRoute.selectAll('path.rh').attr('stroke-width',16*s);gRoute.selectAll('text').style('font-size',13*s+'px').style('stroke-width',3*s);gFind.selectAll('circle').attr('r',16*s).style('stroke-width',3*s);gFind.selectAll('text').style('font-size',13*s+'px').attr('dy',-22*s).style('stroke-width',3*s)}
 function showRoute(id){const r=ROUTES.find(x=>x.id===id);if(!r)return;if(quiz)return;endTrip();sel=null;cityOpen=null;rSel=id;saveHash();drawRoutes();
- card(`<small>${U('rtH')} · ${esc(T(r.t))}</small><b>${esc(T(r.n))}</b><p>${esc(LANG==='zh'?r.d:ROUTE_EN[r.id])}</p>${LANG==='th'?`<p class="fb">${U('fbEn')}</p>`:''}${r.q?quoHtml(r.q):''}<p style="font-size:13px;color:var(--mute)">${U('rtNote')}</p>${srcHtml(r.s)}`);
+ card(`<small>${r.w?U('warH'):U('rtH')} · ${esc(T(r.t))}</small><b>${esc(T(r.n))}</b><p>${esc(LANG==='zh'?r.d:ROUTE_EN[r.id])}</p>${LANG==='th'?`<p class="fb">${U('fbEn')}</p>`:''}${r.q?quoHtml(r.q):''}<p style="font-size:13px;color:var(--mute)">${U('rtNote')}</p>${srcHtml(r.s)}`);
  const pts=r.p.flat().filter(c=>c[0]<=109.8&&c[1]<=23.8&&c[0]>=93&&c[1]>=1).map(c=>proj(c));if(pts.length<2)return;
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),b=[[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],w=$('mapwrap').getBoundingClientRect(),s=Math.max(1,Math.min(4,.85/Math.max((b[1][0]-b[0][0])/w.width,(b[1][1]-b[0][1])/w.height)));
  svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(w.width/2,w.height*(mob.matches?.3:.5)).scale(mob.matches?s*.6:s).translate(-(b[0][0]+b[1][0])/2,-(b[0][1]+b[1][1])/2))}
 $('rts').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(b)showRoute(b.dataset.rt)});
-$('tRt').onchange=()=>drawRoutes();
+$('tRt').onchange=()=>drawRoutes();$('tWar').onchange=()=>drawRoutes();$('tBi').onchange=()=>drawBi();$('bLp').onclick=learnPath;$('bCapM').onclick=()=>capMove(0);
 
 // 卡片：关闭按钮、城市/年份按钮、手机底部抽屉
 const cardEl=$('card');
@@ -712,7 +722,7 @@ cardEl.addEventListener('click',e=>{
  if(e.target.closest('.x')){closeCard();return}
  const c=e.target.closest('[data-gc]');if(c){showCity(c.dataset.gc);return}
  const y=e.target.closest('[data-gy]');if(y){jump(+y.dataset.gy);return}});
-function closeCard(){placeOpen=null;if(kingOpen){kingOpen=null;gKing.selectAll('*').remove();drawKingKeys()}if(quiz)endQuiz();endTrip();cardEl.classList.remove('on');sel=null;cityOpen=null;rSel=null;gFind.selectAll('*').remove();saveHash();render()}
+function closeCard(){placeOpen=null;if(typeof endCapM==='function')endCapM();if(kingOpen){kingOpen=null;gKing.selectAll('*').remove();drawKingKeys()}if(quiz)endQuiz();endTrip();cardEl.classList.remove('on');sel=null;cityOpen=null;rSel=null;gFind.selectAll('*').remove();saveHash();render()}
 const mob=matchMedia('(max-width:700px)');
 function placeSheet(){if(!mob.matches){cardEl.style.bottom='';cardEl.style.maxHeight='';return}
  const r=$('tl').getBoundingClientRect(),H=innerHeight;
@@ -743,7 +753,7 @@ ph:['搜地名：罗斛、勃固、Bangkok、อยุธยา…','Search plac
 note:['古代疆域为示意的势力范围；红色虚线是上一时期的边界；点城市看历代沿革','Pre-modern territories are approximate spheres of influence; red dashes are the previous period’s borders; tap a city for its history','ดินแดนสมัยโบราณเป็นเขตอิทธิพลโดยประมาณ เส้นประสีแดงคือเขตแดนสมัยก่อนหน้า แตะเมืองเพื่อดูประวัติ'],
 people:['人物行迹','Journeys','เส้นทางบุคคล'],quiz:['地名小测验','Place quiz','ทายสถานที่'],tour:['故事导览','Story tours','ทัวร์เล่าเรื่อง'],
 tHer:['世界遗产与遗址','Heritage sites','แหล่งมรดก'],tCap:['都城与城市','Capitals & cities','ราชธานีและเมือง'],tRt:['中暹交流路线','China–Siam routes','เส้นทางจีน–สยาม'],tGh:['上一时期边界（虚线）','Previous borders (dashed)','เขตแดนสมัยก่อน (เส้นประ)'],tBor:['现代国界','Modern borders','พรมแดนปัจจุบัน'],
-hPol:['此时期的政权','Polities of this period','รัฐในสมัยนี้'],hPolS:['（悬停高亮，点击聚焦）','(hover to highlight, click to focus)','(ชี้เพื่อเน้น คลิกเพื่อซูม)'],hEv:['此时期的大事','Events','เหตุการณ์สำคัญ'],hRt:['中暹交流','China–Siam exchange','การติดต่อจีน–สยาม'],hHer:['相关遗产','Heritage','มรดกที่เกี่ยวข้อง'],
+hPol:['此时期的政权','Polities of this period','รัฐในสมัยนี้'],hPolS:['（悬停高亮，点击聚焦）','(hover to highlight, click to focus)','(ชี้เพื่อเน้น คลิกเพื่อซูม)'],hEv:['此时期的大事','Events','เหตุการณ์สำคัญ'],hRt:['交流与战争路线','Exchange & war routes','เส้นทางการติดต่อและสงคราม'],hHer:['相关遗产','Heritage','มรดกที่เกี่ยวข้อง'],
 play:['▶ 播放','▶ Play','▶ เล่น'],pause:['❚❚ 暂停','❚❚ Pause','❚❚ หยุด'],prev:['上一时期','Previous period','สมัยก่อนหน้า'],next:['下一时期','Next period','สมัยถัดไป'],yearL:['年份','Year','ปี'],
 now:['今','present','ปัจจุบัน'],pre:['史前','Prehist.','ก่อน ปวศ.'],rul:['在位君主','Reigning','ผู้ครองราชย์'],src:['资料来源：','Sources: ','แหล่งข้อมูล: '],
 vas:['{v}的属国/属地','vassal of {v}','ประเทศราชของ{v}'],vasP:['{v}的属国或属地，图中以斜纹表示。','A vassal or dependency of {v}, shown hatched.','ประเทศราชหรือดินแดนในปกครองของ{v} แสดงด้วยลายเส้นทแยง'],
@@ -946,6 +956,7 @@ function buildKB(){const D=[];const add=(t,y,p,pl,kind)=>D.push({id:'d'+D.length
  ROUTES.forEach(r=>add(`${r.n}（${r.t}）：${r.d}`,r.da<0?null:Math.max(r.da,0),null,null,'路线'));
  TOURS.forEach(t=>t.s.forEach(s=>add(`${t.n[0]}·${s[3][0]}（${s[0]}）：${s[4][0]}`,s[0],s[1],null,'导览')));
  QUO.forEach(q=>add(`${q[3]}：${q[1]}`,q[0],null,null,'史籍'));
+ if(typeof CAPM!=='undefined')CAPM.forEach(c=>add(`迁都·${c[0]}·${c[4]}：${c[6]}`,c[0],c[2],c[3],'迁都'));
  if(typeof FIG!=='undefined')FIG.forEach(f=>f[8].forEach(e=>add(`${f[1]}（${lifeL(f)}）·${e[1]}·${e[2]}：${e[7]||''}`,e[0],e[5]==null?null:[e[6],e[5]],e[5]==null?null:e[4],'人物')));
  if(typeof KINGS!=='undefined')KINGS.forEach(kk=>kk[8].forEach(e=>add(`${kk[1]}（${kk[4]}–${kk[5]>2026?'今':kk[5]}在位）·${e[1]}·${e[2]}：${e[7]}`,e[0],e[5]==null?null:[e[6],e[5]],e[5]==null?null:e[4],'国王')));
  if(typeof CUL!=='undefined'){CUL.forEach(c=>add(`${c[1]}·${c[4]}${c[6]?'（年代有争议）':''}：${c[5]}`,c[0],[c[8],c[9]],null,'文化'));REG.forEach(r=>add(`${r[1]}——语言：${r[3]}；文字：${r[4]}；饮食：${r[5]}；形成：${r[6]}`,null,r[2],null,'文化'))}
@@ -1185,7 +1196,7 @@ var gKing=root.append('g').attr('id','klayer');
 var kingOpen=null;
 function kingYears(kk){return LANG==='zh'?`${kk[4]}–${kk[5]>2026?'今':kk[5]}`:`${kk[4]}–${kk[5]>2026?U('now'):kk[5]}`}
 function kingList(){endTrip();endQuiz();sel=null;cityOpen=null;kingOpen=null;drawKing();
- card(`<i hidden data-kopen="0"></i><small>${U('bKing')}</small><b>${U('kTitle')}</b><p style="font-size:14px;color:var(--mute)">${U('kPick')}</p><div class="plist">${KINGS.map(kk=>`<button data-king="${kk[0]}">${esc(T(kk[1]))}<small>${U('kReign',{a:kk[4],b:kk[5]>2026?U('now'):kk[5]})}</small></button>`).join('')}</div>${srcHtml(['chk','kings'])}`)}
+ card(`<i hidden data-kopen="0"></i><small>${U('bKing')}</small><b>${U('kTitle')}</b><p style="font-size:14px;color:var(--mute)">${U('kPick')}</p><div class="plist">${KINGS.map(kk=>`<button data-king="${kk[0]}">${esc(T(kk[1]))}<small>${U('kReign',{a:kk[4],b:kk[5]>2026?U('now'):kk[5]})}</small></button>`).join('')}</div><p class="ci2">${U('oldK')}</p><div class="plist">${FIG.filter(f=>f[9]===6).map(f=>`<button data-fig="${f[0]}">${esc(T(f[1]))}${f[10]?' *':''}<small>${U('kReign',{a:f[4],b:f[5]})}</small></button>`).join('')}</div><p style="font-size:13px;color:var(--mute)">* ${U('fLeg')}</p>${srcHtml(['chk','kings'])}`)}
 function showKing(n,ev){const kk=KINGS.find(x=>x[0]===+n);if(!kk)return;endTrip();endQuiz();sel=null;cityOpen=null;kingOpen=kk[0];
  const E=kk[8];const i=ev==null?-1:+ev;
  card(`<i hidden data-kopen="${kk[0]}:${i}"></i><small>${U('bKing')} · ${U('kReign',{a:kk[4],b:kk[5]>2026?U('now'):kk[5]})}</small><b>${esc(T(kk[1]))}</b>${fbTag()}<p>${esc(kk[6])}</p><ul class="tl">${E.map((e,j)=>`<li><button data-kev="${kk[0]}:${j}" class="${j===i?'now':''}"><b>${e[0]}</b><span>${esc(T(e[2]))} <small style="color:var(--mute)">· ${esc(e[4])}${e[5]==null?'':''}</small></span></button></li>`).join('')}</ul>${i>=0?`<p class="kev"><b>${esc(E[i][1])}</b>　${esc(E[i][7])}</p>`:''}<div class="row">${kk[0]>1?`<button data-king="${kk[0]-1}">${U('kPrev')}</button>`:''}<button data-kall="1">${U('kAll')}</button>${kk[0]<10?`<button data-king="${kk[0]+1}">${U('kNext')}</button>`:''}</div>${srcHtml(['k'+kk[0],...(KEXTRA[kk[0]]||[]),'chk'])}`);
@@ -1346,23 +1357,162 @@ const FIGS=[
  [1969,'1969','创办流动医疗志愿队','Founds the Princess Mother\'s Medical Volunteers','清迈',18.79,98.99,'在清迈创办医疗志愿队，1974年成立“飞行医生”基金会，深入偏远地区巡诊。'],
  [1988,'1988','开发皇太后山（Doi Tung）','Doi Tung Development Project','清莱（皇太后山）',20.33,99.83,'1988年起推动皇太后山发展项目，改善山区居民的生计，同年11月23日入住山上的行宫。1995年7月18日去世。']],4,0]
 ];
+// 曼谷王朝以前的名君（分组 6），结构同 FIGS，生卒栏用在位年份
+FIGS.push(
+[201,'孟莱王','King Mangrai',1261,1311,'兰纳王国的开创者。原为恩央（清盛一带）的统治者，1262年建清莱，1291年前后吞并孟人的哈里奔猜，1296年兴建清迈，把泰北各勐统一为兰纳。1287年他调停帕尧王昂孟与素可泰王兰甘亨之争，三王结盟。','Mangrai',[
+ [1262,'1262','建清莱为新都','Founds Chiang Rai','清莱',19.91,99.83,'把都城迁到湄公河支流哥河流域，建清莱。'],
+ [1287,'1287','三王结盟','The Three Kings Alliance','帕尧',19.17,99.90,'调停帕尧王昂孟与素可泰王兰甘亨的争端，三王结为同盟。'],
+ [1291,'1291（一说1292）','吞并哈里奔猜','Annexes Haripunchai','南奔',18.58,99.01,'攻取孟人王国哈里奔猜（今南奔），把孟人的佛教和文字吸收进兰纳文化。'],
+ [1294,'1294','建文甘城','Builds Wiang Kum Kam','文甘城（清迈南）',18.75,99.00,'在滨河东岸建文甘城，后因水患另选新址。'],
+ [1296,'1296','兴建清迈','Founds Chiang Mai','清迈',18.79,98.99,'在素贴山脚下兴建新城清迈，此后清迈一直是兰纳的中心。传说他在清迈市集中遭雷击去世（1311或1317年）。']],6,0],
+[202,'兰甘亨','King Ram Khamhaeng',1279,1298,'素可泰王国最有名的国王。泰国传统认为泰文由他创制，著名的兰甘亨碑铭记于1292年。他在位时素可泰的影响力大为扩展，并多次遣使元朝。碑铭的年代和真伪在学界有争议，“大帝国”的说法也被一些学者视为后人的建构。','Ram_Khamhaeng',[
+ [1279,'1279','即位','Accession','素可泰',17.01,99.82,'历史学者认为他在1279年即位，这一年他在素可泰种下一棵糖棕树。'],
+ [1282,'1282起','遣使元朝','Missions to Yuan China','素可泰',17.01,99.82,'素可泰与元朝的使节往来始于1282年。《元史》称暹国。'],
+ [1283,'1283（传统说法）','创制泰文','Thai script (traditional)','素可泰',17.01,99.82,'泰国传统说法认为他在1283年创制泰文，学界对此有争议。'],
+ [1292,'1292','兰甘亨碑铭','Ram Khamhaeng Inscription','素可泰',17.01,99.82,'碑文记述素可泰“水中有鱼，田里有稻”的富足景象。2003年列入联合国教科文组织“世界记忆”名录，但其年代与真伪在学界仍有争议。'],
+ [1298,'1298（据《元史》）','去世','Death','素可泰',17.01,99.82,'《元史》记他死于1298年，学者戈岱司认为死于1318年前不久的可能更大。']],6,1],
+[203,'立泰王（摩诃昙摩罗阇一世）','King Li Thai (Maha Thammaracha I)',1347,1368,'素可泰的学者国王，著有佛教宇宙论名著《三界经》（约1345年），大力扶持锡兰系佛教。为应对阿瑜陀耶的压力，1363年把都城迁到彼世洛。','Maha_Thammaracha_I',[
+ [1345,'约1345','著《三界经》','Writes the Traiphum Phra Ruang','西萨查那莱',17.42,99.79,'任副王期间写成《三界经》，是泰国最早的佛教宇宙论著作之一。'],
+ [1347,'1347','即位','Accession','素可泰',17.01,99.82,''],
+ [1361,'1361','出家并引入锡兰僧团','Ordained; invites Lankan monks','素可泰',17.01,99.82,'扩建芒果林寺，从马都八请来受锡兰戒法的僧人住持，自己也短期出家。'],
+ [1363,'1363','迁都彼世洛','Moves the capital to Phitsanulok','彼世洛',16.82,100.26,'在彼世洛修建王宫，此后一直以彼世洛为王都，到1368年在素可泰去世。彼世洛的大舍利寺供奉着著名的成功佛（Phra Phuttha Chinnarat）。']],6,0],
+[204,'乌通王（拉玛铁菩提一世）','King U Thong (Ramathibodi I)',1351,1369,'阿瑜陀耶王国的开创者。1351年3月4日在湄南河的岛上建都阿瑜陀耶，编订法律，与明朝建立关系。他的出身有多种说法：丹隆亲王认为他来自乌通城，荷兰人范弗利特的17世纪记载则说他是华人。','Ramathibodi_I',[
+ [1351,'1351年3月4日','建都阿瑜陀耶','Founds Ayutthaya','阿瑜陀耶',14.35,100.57,'把都城向东迁移约80公里，建在湄南河、华富里河和巴塞河环绕的岛上。'],
+ [1352,'1352–1353','进攻吴哥','Attacks Angkor','吴哥',13.41,103.87,'1352年围攻吴哥，次年攻下，立自己的儿子为王，但高棉人在1357年前夺回。'],
+ [1359,'1350–1359','编订法律','Codifies laws','阿瑜陀耶',14.35,100.57,'以泰人习惯法为基础编订法律，一直沿用到拉玛五世的司法改革。'],
+ [1369,'1369','去世','Death','阿瑜陀耶',14.35,100.57,'他死后，拉梅萱与波隆摩罗阇一世争夺王位。']],6,1],
+[205,'戴莱洛迦纳王','King Borommatrailokkanat',1448,1488,'阿瑜陀耶的改革君主。1454年订立萨迪纳（爵田）等级制度，1458年颁布法律，把文官与武官分开，奠定了阿瑜陀耶延续数百年的行政框架。在位期间与兰纳的蒂洛卡拉王长期交战，并以彼世洛为驻地。','Borommatrailokkanat',[
+ [1448,'1448','即位','Accession','阿瑜陀耶',14.35,100.57,''],
+ [1454,'1454','订立萨迪纳制度','Sakdina ranks codified','阿瑜陀耶',14.35,100.57,'每个人按可授田亩的多少划定等级，贵族爵衔由此系统化。'],
+ [1456,'1456','兰纳军攻到素可泰','Lanna takes Sukhothai','素可泰',17.01,99.82,'兰纳的蒂洛卡拉王与倒向兰纳的瑜提斯天攻下素可泰，进逼阿瑜陀耶后退兵。'],
+ [1463,'1463','移驻彼世洛，与兰纳交战','Moves to Phitsanulok; war with Lanna','彼世洛',16.82,100.26,'为应对与兰纳的战争，他把驻地移到彼世洛（维基百科未给出迁移年份，这里放在1463年兰纳再次入侵时）。1474年把兰纳军逐出境内。'],
+ [1488,'1488','去世','Death','彼世洛',16.82,100.26,'']],6,1],
+[206,'纳黎萱大帝','King Naresuan the Great',1590,1605,'阿瑜陀耶国王。少年时在勃固做人质，1584年宣布摆脱东吁统治，1593年在农萨莱之战中击败缅甸王储。在泰国被尊为民族英雄。“象战单挑”只见于泰方史料，历史学者多认为带有传说成分。','Naresuan',[
+ [1584,'1584','宣布独立','Declares independence','孟克朗（今缅甸境内，确切位置不详）',null,null,'在边境小城孟克朗用金杯倒水于地，宣布暹罗与勃固断绝关系。'],
+ [1590,'1590年7月1日','即位','Accession','阿瑜陀耶',14.35,100.57,''],
+ [1593,'1593年1月8日（缅甸史料）','农萨莱之战','Battle of Nong Sarai','素攀武里（农萨莱）',14.64,100.0,'缅甸王储明耶速率军入侵，在素攀武里一带被击败身亡。泰方称两人骑象单挑，学者认为这一情节带有传说色彩，王储实为中弹身亡。'],
+ [1593,'1593','攻取土瓦与丹那沙林','Takes Tavoy and Tenasserim','土瓦',14.08,98.20,'同年还出兵柬埔寨。'],
+ [1605,'1605年4月25日','出征途中去世','Dies on campaign','清迈（芳县一带）',19.92,99.21,'出征掸邦途中在清迈府芳县一带病倒，三天后去世；艺术大学学者据缅甸史料认为他死于汪亨，可能是天花。']],6,1,'naresuan'],
+[207,'纳莱王','King Narai',1656,1688,'阿瑜陀耶对外开放的君主，与法国、英国、荷兰、波斯都有往来，曾多次互派使团。他在华富里修建王宫，晚年常住那里。1688年病重时发生宫廷政变，同年去世。','Narai',[
+ [1656,'1656年10月26日','即位','Accession','阿瑜陀耶',14.35,100.57,''],
+ [1664,'1664','荷兰封锁后经营华富里','Develops Lopburi after the Dutch blockade','华富里',14.80,100.62,'1664年荷兰海军封锁阿瑜陀耶，此后他在华富里修建新王宫，法国人称之为“卢沃”。'],
+ [1685,'1685–1686','与法国互派使团','Embassies with France','华富里',14.80,100.62,'1685年法国肖蒙使团来访，1686年哥沙·班率团回访法国。'],
+ [1688,'1688年7月','政变中去世','Dies during the coup','华富里',14.80,100.62,'5月帕碧罗阇发动政变，6月处死华尔康；纳莱王于7月10或11日去世，帕碧罗阇自立为王。']],6,0],
+[208,'郑信王（达信大帝）','King Taksin the Great',1767,1782,'父亲是祖籍广东潮州澄海的华人。他原任达府太守，1767年阿瑜陀耶陷落前突围，以尖竹汶为基地，同年收复阿瑜陀耶，在吞武里建都，再用几年时间重新统一暹罗。1782年政变中被废黜处死。','Taksin',[
+ [1767,'1767年1月3日','率众突围','Breaks out of Ayutthaya','阿瑜陀耶',14.35,100.57,'带领约五百人突破缅军包围，经罗勇到尖竹汶，6月15日攻下尖竹汶。'],
+ [1767,'1767年11月6日','收复失地','Retakes the capital region','吞武里',13.72,100.48,'攻下吞武里，在三棵菩提树击败缅军，阿瑜陀耶陷落仅七个月就收复失地。12月28日在吞武里加冕。'],
+ [1769,'1768–1771','重新统一暹罗','Reunification campaigns','洛坤',8.43,99.96,'先后平定彼世洛、披迈、洛坤和方（芳）等割据势力。'],
+ [1774,'1774','攻取清迈','Takes Chiang Mai','清迈',18.79,98.99,'1770年第一次攻打失败，1774年攻下清迈。'],
+ [1778,'1778','攻下万象，带回玉佛','Sacks Vientiane; takes the Emerald Buddha','万象',17.97,102.61,'围城约四个月后攻下万象，把玉佛和勃拉邦佛带回吞武里。'],
+ [1782,'1782年4月','被废黜处死','Deposed and executed','吞武里',13.72,100.48,'披耶讪发动政变将他废黜，随后被处死；传统日期为4月7日，王家编年史作4月10日。']],6,0,'taksin']
+);
 const LIFE={101:'约7世纪（传说）',102:'13–14世纪',109:'1765–1767',111:'18世纪'};
 // 统一成与 KINGS 相同的结构：[id,中文,英文,泰文,生,卒,概述,条目,大事,分组,标记,行迹]
 const FIG=FIGS.map(f=>[f[0],f[1],f[2],f[2],f[3],f[4],f[5],f[6],f[7].sort((x,y)=>x[0]-y[0]),f[8],f[9],f[10]]);
 const FGRP=[['古代与素可泰、兰纳','Early kingdoms, Sukhothai and Lanna','ยุคต้น สุโขทัย ล้านนา'],['阿瑜陀耶','Ayutthaya','อยุธยา'],['吞武里与曼谷王朝前期','Thonburi and early Bangkok','ธนบุรีและรัตนโกสินทร์ตอนต้น'],['改革与近代','Reform and modern Siam','ยุคปฏิรูป'],['1932年以后','After 1932','หลัง พ.ศ. 2475'],['当代','Today','ปัจจุบัน']];
+FGRP.push(['曼谷王朝以前的名君','Great kings before Bangkok','กษัตริย์ก่อนรัตนโกสินทร์']);
 FIG.forEach(f=>{SRC['f'+f[0]]=[f[7].replace(/_/g,' ').replace(/%E2%80%93/g,'–')+'（维基百科）','https://en.wikipedia.org/wiki/'+encodeURI(f[7]).replace(/%25/g,'%')];TR[f[1]]=[f[2],f[2]];f[8].forEach(e=>{TR[e[2]]=[e[3],e[3]]})});
 FIG.forEach(f=>f[8].forEach(e=>{if(!TR[e[2]])TR[e[2]]=[e[3],e[3]]}));
 Object.assign(UI,{people:['历史人物','Historical figures','บุคคลสำคัญ'],fTitle:['国王以外的重要人物','Key figures besides the kings','บุคคลสำคัญนอกจากพระมหากษัตริย์'],fPick:['选一位人物，查看生平大事。地图和时间轴会标出相关的地点和年份。','Pick a person to see key moments of their life, marked on the map and timeline.','เลือกบุคคลเพื่อดูเหตุการณ์สำคัญบนแผนที่และเส้นเวลา'],fJour:['完整行迹（自动播放）','Full journeys (auto-play)','เส้นทางเต็ม'],fLife:['生卒 {l}','Life {l}','ชีวิต {l}'],fLeg:['部分事迹带传说色彩或有争议','Partly legendary or disputed','บางส่วนเป็นตำนานหรือยังถกเถียง'],fAll:['人物列表','All figures','รายชื่อทั้งหมด'],fTrip:['看完整行迹','Follow the journey','ดูเส้นทาง']});
 const PERS=n=>{n=+n;return n>100?FIG.find(x=>x[0]===n):KINGS.find(x=>x[0]===n)};
 function lifeL(f){if(LIFE[f[0]])return LANG==='zh'?LIFE[f[0]]:{101:'7th c. (legend)',102:'13th–14th c.',109:'1765–1767',111:'18th c.'}[f[0]];return `${f[4]??'?'}–${f[5]??''}`}
 function figList(){endTrip();endQuiz();sel=null;cityOpen=null;kingOpen=null;drawKing();
- const groups=FGRP.map((g,i)=>[g,FIG.filter(f=>f[9]===i).sort((a,b)=>(a[4]??a[8][0][0])-(b[4]??b[8][0][0]))]);
+ const groups=FGRP.slice(0,6).map((g,i)=>[g,FIG.filter(f=>f[9]===i).sort((a,b)=>(a[4]??a[8][0][0])-(b[4]??b[8][0][0]))]);
  card(`<i hidden data-kopen="f0"></i><small>${U('people')}</small><b>${U('fTitle')}</b><p style="font-size:14px;color:var(--mute)">${U('fPick')}</p>${groups.map(([g,fs])=>`<p class="ci2">${esc(g[LI[LANG]])}</p><div class="plist">${fs.map(f=>`<button data-fig="${f[0]}">${esc(T(f[1]))}${f[10]?' *':''}<small>${esc(lifeL(f))}</small></button>`).join('')}</div>`).join('')}<p style="font-size:13px;color:var(--mute)">* ${U('fLeg')}</p><p class="ci2">${U('fJour')}</p><div class="plist">${PEOPLE.map(p=>`<button data-person="${p[0]}">${esc(T(p[1]))}<small>${esc(p[2])}</small></button>`).join('')}</div>`)}
 function showFig(n,ev){const f=PERS(n);if(!f||f[0]<100)return;endTrip();endQuiz();sel=null;cityOpen=null;kingOpen=f[0];
- const E=f[8],i=ev==null?-1:+ev,ord=FIG.slice().sort((a,b)=>a[9]-b[9]||(a[4]??a[8][0][0])-(b[4]??b[8][0][0])),p=ord.indexOf(f);
- card(`<i hidden data-kopen="f${f[0]}:${i}"></i><small>${U('people')} · ${esc(FGRP[f[9]][LI[LANG]])} · ${U('fLife',{l:lifeL(f)})}</small><b>${esc(T(f[1]))}</b>${f[10]?`<p class="deb">${U('fLeg')}</p>`:''}${fbTag()}<p>${esc(f[6])}</p><ul class="tl">${E.map((e,j)=>`<li><button data-kev="${f[0]}:${j}" class="${j===i?'now':''}"><b>${e[0]}</b><span>${esc(T(e[2]))} <small style="color:var(--mute)">· ${esc(e[4])}</small></span></button></li>`).join('')}</ul>${i>=0?`<p class="kev"><b>${esc(E[i][1])}</b>　${esc(E[i][7]||T(E[i][2]))}</p>`:''}<div class="row">${p>0?`<button data-fig="${ord[p-1][0]}">${U('kPrev')}</button>`:''}<button data-fall="1">${U('fAll')}</button>${f[11]?`<button data-person="${f[11]}">${U('fTrip')}</button>`:''}${p<ord.length-1?`<button data-fig="${ord[p+1][0]}">${U('kNext')}</button>`:''}</div>${srcHtml(['f'+f[0],...(f[0]===103?['zh']:f[0]===102?['zhou']:[])])}`);
+ const E=f[8],i=ev==null?-1:+ev,ord=FIG.filter(x=>(x[9]===6)===(f[9]===6)).sort((a,b)=>a[9]-b[9]||(a[4]??a[8][0][0])-(b[4]??b[8][0][0])),p=ord.indexOf(f);
+ card(`<i hidden data-kopen="f${f[0]}:${i}"></i><small>${f[9]===6?U('bKing'):U('people')} · ${esc(FGRP[f[9]][LI[LANG]])} · ${f[9]===6?U('kReign',{a:f[4],b:f[5]}):U('fLife',{l:lifeL(f)})}</small><b>${esc(T(f[1]))}</b>${f[10]?`<p class="deb">${U('fLeg')}</p>`:''}${fbTag()}<p>${esc(f[6])}</p><ul class="tl">${E.map((e,j)=>`<li><button data-kev="${f[0]}:${j}" class="${j===i?'now':''}"><b>${e[0]}</b><span>${esc(T(e[2]))} <small style="color:var(--mute)">· ${esc(e[4])}</small></span></button></li>`).join('')}</ul>${i>=0?`<p class="kev"><b>${esc(E[i][1])}</b>　${esc(E[i][7]||T(E[i][2]))}</p>`:''}<div class="row">${p>0?`<button data-fig="${ord[p-1][0]}">${U('kPrev')}</button>`:''}${f[9]===6?`<button data-kall="1">${U('kAll')}</button>`:`<button data-fall="1">${U('fAll')}</button>`}${f[11]?`<button data-person="${f[11]}">${U('fTrip')}</button>`:''}${p<ord.length-1?`<button data-fig="${ord[p+1][0]}">${U('kNext')}</button>`:''}</div>${srcHtml(['f'+f[0],...(f[0]===103?['zh']:f[0]===102?['zhou']:f[0]===202?['rk']:f[0]===208?['tak']:[])])}`);
  drawKing(i)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-fig]');if(a){showFig(a.dataset.fig);return}if(e.target.closest('[data-fall]'))figList()});
+// ==== 第 10 批：战争路线、迁都动画、同期对照、学习路线、双语地名 ====
+Object.assign(SRC,{w48:['Burmese–Siamese War (1547–1549)（维基百科）','https://en.wikipedia.org/wiki/Burmese%E2%80%93Siamese_War_(1547%E2%80%931549)'],w63:['Burmese–Siamese War (1563–1564)（维基百科）','https://en.wikipedia.org/wiki/Burmese%E2%80%93Siamese_War_(1563%E2%80%931564)'],w65:['Burmese–Siamese War (1765–1767)（维基百科）','https://en.wikipedia.org/wiki/Burmese%E2%80%93Siamese_War_(1765%E2%80%931767)'],w85:['Burmese–Siamese War (1785–1786)（维基百科）','https://en.wikipedia.org/wiki/Burmese%E2%80%93Siamese_War_(1785%E2%80%931786)'],lr:['Lao rebellion (1826–1828)（维基百科）','https://en.wikipedia.org/wiki/Lao_rebellion_(1826%E2%80%931828)'],ftw:['Franco-Thai War（维基百科）','https://en.wikipedia.org/wiki/Franco-Thai_War'],thb:['Thonburi Kingdom（维基百科）','https://en.wikipedia.org/wiki/Thonburi_Kingdom'],rtk:['Rattanakosin Kingdom (1782–1932)（维基百科）','https://en.wikipedia.org/wiki/Rattanakosin_Kingdom_(1782%E2%80%931932)'],mgr:['Mangrai（维基百科）','https://en.wikipedia.org/wiki/Mangrai'],lit:['Maha Thammaracha I（维基百科）','https://en.wikipedia.org/wiki/Maha_Thammaracha_I'],ut:['Ramathibodi I（维基百科）','https://en.wikipedia.org/wiki/Ramathibodi_I'],tri:['Borommatrailokkanat（维基百科）','https://en.wikipedia.org/wiki/Borommatrailokkanat'],skt:['Sukhothai Kingdom（维基百科）','https://en.wikipedia.org/wiki/Sukhothai_Kingdom']});
+const WR='#8b1a1a';
+const WARS=[
+{id:'w1548',w:1,n:'莽瑞体攻阿瑜陀耶',t:'1548–1549',da:1548,db:1549,c:WR,lab:[98.6,15.0],p:[[[97.63,16.49],[98.39,15.30],[98.84,14.43],[99.53,14.02],[99.89,14.37],[100.12,14.47],[100.56,14.40]],[[100.56,14.40],[99.52,16.48],[98.57,16.71],[97.63,16.49]]],d:'1548年10月，缅甸东吁王莽瑞体的三路大军从马都八出发，经三塔关进入暹罗，顺桂河而下到北碧，再经乌通、素攀武里逼近阿瑜陀耶，在城北的龙披平原扎营。素丽瑶泰王后在城北的战斗中战死。阿瑜陀耶城防坚固，围城约一个月后缅军经甘烹碧、湄拉茂山口（今湄索一带）撤退，途中设伏俘获两位暹罗王子，1549年2月以王子换取缅军安全撤回。',en:'In October 1548 Tabinshwehti of Toungoo marched from Martaban through the Three Pagodas Pass, down to Kanchanaburi and on via U Thong and Suphanburi to camp north of Ayutthaya. Queen Suriyothai fell in the fighting. The city held; after about a month the Burmese withdrew via Kamphaeng Phet and the Mae Lamao pass, capturing two Siamese princes who were exchanged for a safe retreat in February 1549.',s:['w48']},
+{id:'w1563',w:1,n:'莽应龙的“白象之战”',t:'1563–1564',da:1563,db:1564,c:WR,lab:[98.4,17.3],p:[[[96.48,17.34],[97.63,16.49],[98.57,16.71],[99.13,16.88],[100.26,16.82],[100.57,14.40]],[[97.63,16.49],[98.39,15.30],[99.53,14.02],[100.57,14.35]]],d:'1563年12月，东吁王莽应龙从勃固出发，在马都八集结大军，一路经三塔关，另一路经湄拉茂山口进入暹罗。彼世洛首先投降，随后大军南下围攻阿瑜陀耶。1564年2月阿瑜陀耶求和，成为东吁的属国，交出四头白象并送王子为人质。四年后暹罗反叛，1569年阿瑜陀耶第一次陷落。',en:'Bayinnaung left Pegu in December 1563 and entered Siam through both the Three Pagodas Pass and the Mae Lamao pass. Phitsanulok surrendered first; the army then besieged Ayutthaya, which submitted in February 1564, becoming a vassal and handing over four white elephants and royal hostages. A revolt four years later led to the first fall of Ayutthaya in 1569.',s:['w63']},
+{id:'w1593',w:1,n:'农萨莱之战',t:'1592–1593',da:1592,db:1593,c:WR,lab:[99.2,14.9],p:[[[97.63,16.49],[98.39,15.30],[99.53,14.02],[100.0,14.64]],[[100.57,14.35],[100.0,14.64]]],d:'缅甸王储明耶速率军经三塔关入侵，纳黎萱从阿瑜陀耶出兵迎击，双方在素攀武里一带的农萨莱交战，明耶速战死，缅军撤退。缅甸史料记为1593年1月8日。泰方史料记载两人骑象单挑，历史学者认为这一情节带有传说色彩。',en:'Crown Prince Mingyi Swa invaded through the Three Pagodas Pass; Naresuan marched out from Ayutthaya and met him near Nong Sarai in Suphanburi. Mingyi Swa was killed and the Burmese withdrew (8 January 1593 in Burmese chronicles). The famous elephant duel is found only in Siamese sources and is considered partly legendary.',s:['nar']},
+{id:'w1765',w:1,n:'缅军两路合围阿瑜陀耶',t:'1765–1767',da:1765,db:1767,c:WR,lab:[99.3,16.0],p:[[[99.49,18.29],[99.13,16.88],[99.52,16.48],[100.12,15.70],[100.45,14.59],[100.58,14.40]],[[98.20,14.08],[98.80,14.20],[99.53,14.02],[100.12,14.47],[100.54,14.36]]],d:'北路由内谬悉哈波帖率领，1765年8月从南邦出发，沿汪河南下，攻取宋加洛、达府、甘烹碧、素可泰，再顺难河和湄南河到红统，1766年1月抵达阿瑜陀耶城北。南路由摩诃瑙亚他率领，1765年10月从土瓦出发，主力经米塔山口攻下北碧，再经素攀武里从西面进逼。两路在1766年1月会师，围城约十四个月，阿瑜陀耶于1767年4月7日陷落。',en:'The northern army under Ne Myo Thihapate left Lampang in August 1765, came down the Wang River taking Tak, Kamphaeng Phet and Sukhothai, and reached the outskirts of Ayutthaya in January 1766. The southern army under Maha Nawrahta left Tavoy in October 1765, took Kanchanaburi and approached from the west via Suphanburi. After a siege of about fourteen months, Ayutthaya fell on 7 April 1767.',s:['w65']},
+{id:'w1785',w:1,n:'九军之战',t:'1785–1786',da:1785,db:1786,c:WR,lab:[98.2,13.2],p:[[[97.63,16.49],[98.39,15.30],[99.45,14.10]],[[100.08,20.27],[99.49,18.29],[100.26,16.82]],[[98.60,12.44],[98.64,9.96],[99.18,10.49],[99.96,8.43],[100.07,7.62]],[[98.60,12.44],[98.34,8.87],[98.33,8.02]]],d:'缅甸贡榜王孟云发动九路大军进攻暹罗：主力经三塔关进入北碧，在拉牙平原被暹罗军挡住，1786年2月18日暹罗全线反攻，缅军撤退；北路从清盛南下围攻南邦，并推进到彼世洛附近；南路从丹老经拉廊、春蓬攻洛坤、博他仑，另一支从海路进攻他朗（普吉），被塔天卡萨蒂姐妹守住。1786年底缅军在他丁登再次进攻，又被击退。',en:'Bodawpaya sent nine armies against Siam. The main force came through the Three Pagodas Pass and was stopped on the Lat Ya plain in Kanchanaburi; a Siamese counter-attack on 18 February 1786 forced a retreat. A northern column besieged Lampang and pushed toward Phitsanulok; a southern column moved from Mergui through Ranong and Chumphon to Nakhon Si Thammarat and Phatthalung, while a seaborne force attacked Thalang (Phuket) and was beaten off by the two heroines.',s:['w85']},
+{id:'w1827',w:1,n:'昭阿努之战',t:'1826–1828',da:1826,db:1828,c:WR,lab:[102.2,16.2],p:[[[102.61,17.97],[102.42,17.20],[102.10,14.97],[100.91,14.53]]],d:'1827年1月，万象王昭阿努率老挝军南下，攻占呵叻，前锋到达沙拉武里。暹罗反攻北上，5月攻下农磨喃普的要塞，5月26日占领万象。1828年昭阿努一度夺回万象，暹罗军再次攻入并将城市彻底摧毁，大批老挝人被迁往暹罗境内。',en:'In January 1827 Anouvong of Vientiane marched south, took Nakhon Ratchasima and reached Saraburi. The Siamese counter-attacked, stormed the fort at Nong Bua Lamphu in May and occupied Vientiane on 26 May 1827. After Anouvong briefly retook the city in 1828, Siamese forces destroyed it and deported much of its population.',s:['lr']},
+{id:'w1941',w:1,n:'法泰战争',t:'1940–1941',da:1940,db:1941,c:WR,lab:[102.6,13.95],p:[[[102.51,13.69],[102.97,13.59],[103.20,13.10]]],d:'1940年10月至1941年5月，銮披汶政府与维希法国争夺湄公河西岸和柬埔寨西部的失地，泰军从亚兰进入马德望一带。日本调停后签订停战协定，法国让出争议地区。二战结束后，这些土地于1946年归还。',en:'From October 1940 to May 1941 Phibun\'s government fought Vichy France for territories lost in 1904–1907, advancing from Aranyaprathet toward Battambang. Japan mediated, and France ceded the disputed areas, which were returned after the war in 1946.',s:['ftw','terr']}
+];
+WARS.forEach(r=>{ROUTES.push(r);ROUTE_EN[r.id]=r.en;TR[r.n]=[r.en.split('.')[0].length<60?r.en.split('.')[0]:r.n,r.n]});
+Object.assign(TR,{'莽瑞体攻阿瑜陀耶':['Tabinshwehti\'s invasion','สงครามพระเจ้าตะเบ็งชเวตี้'],'莽应龙的“白象之战”':['Bayinnaung\'s white-elephant war','สงครามช้างเผือก'],'农萨莱之战':['Battle of Nong Sarai','ยุทธหัตถีหนองสาหร่าย'],'缅军两路合围阿瑜陀耶':['The two-pronged siege of Ayutthaya','สงครามเสียกรุงครั้งที่ 2'],'九军之战':['Nine Armies War','สงครามเก้าทัพ'],'昭阿努之战':['Anouvong\'s rebellion','กบฏเจ้าอนุวงศ์'],'法泰战争':['Franco-Thai War','กรณีพิพาทอินโดจีน']});
+// ---- 迁都动画 ----
+const CAPM=[
+ [1238,null,[99.82,17.01],'素可泰','素可泰建国','Sukhothai founded','泰人首领推翻高棉在当地的统治，以素可泰为都，这是泰国传统史观中第一个泰人王国。','skt'],
+ [1262,null,[99.83,19.91],'清莱','孟莱王建清莱','Mangrai founds Chiang Rai','北部的孟莱王把都城迁到哥河流域，建清莱。','mgr'],
+ [1291,[99.83,19.91],[99.01,18.58],'南奔','吞并哈里奔猜','Haripunchai annexed','孟莱王南下吞并孟人的哈里奔猜（一说1292年），兰纳的重心随之南移到滨河平原。','mgr'],
+ [1294,[99.01,18.58],[99.00,18.75],'文甘城','建文甘城','Wiang Kum Kam','在滨河东岸建文甘城，但这里容易发洪水。','mgr'],
+ [1296,[99.00,18.75],[98.99,18.79],'清迈','兴建清迈','Chiang Mai founded','因文甘城常受水患，孟莱王在素贴山脚下另建新城清迈，此后清迈一直是兰纳的中心。','mgr'],
+ [1351,[99.89,14.37],[100.57,14.35],'阿瑜陀耶','乌通王建阿瑜陀耶','U Thong founds Ayutthaya','乌通王把都城向东迁约80公里，建在三条河流环绕的岛上。岛城易守难攻，又靠近出海口，便于对外贸易。','ut'],
+ [1363,[99.82,17.01],[100.26,16.82],'彼世洛','立泰王迁都彼世洛','Li Thai moves to Phitsanulok','面对阿瑜陀耶在南方的压力，素可泰的立泰王把都城迁到彼世洛，在那里修建王宫。','lit'],
+ [1463,[100.57,14.35],[100.26,16.82],'彼世洛','戴莱洛迦纳移驻彼世洛','Trailokanat at Phitsanulok','为了与兰纳交战，阿瑜陀耶的戴莱洛迦纳王以北方的彼世洛为驻地（维基百科未给出确切年份，这里放在1463年兰纳再次入侵时）。','tri'],
+ [1767,[100.57,14.35],[100.48,13.72],'吞武里','郑信迁都吞武里','Taksin moves to Thonburi','阿瑜陀耶在1767年被缅军焚毁。郑信没有在废墟上重建，而是在下游的吞武里建都，维基百科说这是出于战略考虑，也便于贸易。','thb'],
+ [1782,[100.48,13.72],[100.49,13.75],'曼谷','拉玛一世迁都河东','Rama I moves to the east bank','拉玛一世把王都从湄南河西岸搬到东岸的拉达那哥欣岛。东岸西有大河，北、东、南三面有运河环绕，更容易抵御从西面来的缅军。1782年4月21日立城柱，被定为曼谷的建城日。','rtk']
+];
+Object.assign(TR,Object.fromEntries(CAPM.map(c=>[c[4],[c[5],c[5]]])));
+const gCapM=root.append('g').attr('id','cmlayer');let capm=null,capmT=0;
+function capMove(i){endTrip();endQuiz();sel=null;cityOpen=null;i=Math.max(0,Math.min(CAPM.length-1,i));capm={i};const c=CAPM[i];jump(c[0]);
+ card(`<i hidden data-capm="${i}"></i><small>${U('capm')} · ${i+1}/${CAPM.length}</small><b><span style="color:var(--acc)">${c[0]}</span>　${esc(T(c[4]))}</b>${fbTag()}<p>${esc(c[6])}</p><ul class="tl">${CAPM.map((x,j)=>`<li><button data-cm="${j}" class="${j===i?'now':''}"><b>${x[0]}</b><span>${esc(T(x[4]))}</span></button></li>`).join('')}</ul><div class="row">${i>0?`<button data-cm="${i-1}">${U('cmPrev')}</button>`:''}<button data-cmplay="1">${capmT?U('cmPause'):U('cmPlay')}</button>${i<CAPM.length-1?`<button data-cm="${i+1}">${U('cmNext')}</button>`:''}</div>${srcHtml([c[7],'th'])}`);
+ drawCapM(i);const q=proj(c[2]),r=$('mapwrap').getBoundingClientRect(),sc=Math.max(k,2.2);svg.transition().duration(700).call(zoom.transform,d3.zoomIdentity.translate(r.width/2,r.height*(mob.matches?.28:.5)).scale(sc).translate(-q[0],-q[1]))}
+function drawCapM(i){gCapM.selectAll('*').remove();if(!capm)return;const s=1/k;
+ CAPM.slice(0,i+1).forEach((c,j)=>{const b=proj(c[2]);if(c[1]){const a=proj(c[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
+   const off=L<8?28*s:0;const d=`M${a[0]},${a[1]}Q${mx-dy*.3+off},${my+dx*.3-off} ${b[0]},${b[1]}`;
+   const p=gCapM.append('path').attr('class','cmv'+(j===i?' on':'')).attr('d',d).attr('marker-end','url(#cmarr)');
+   if(j===i&&p.node().getTotalLength){const len=p.node().getTotalLength();p.attr('stroke-dasharray',len+' '+len).attr('stroke-dashoffset',len).transition().duration(1200).attr('stroke-dashoffset',0).on('end',function(){d3.select(this).attr('stroke-dasharray',null)})}}
+  gCapM.append('circle').attr('class','cmc'+(j===i?' on':'')).attr('cx',b[0]).attr('cy',b[1]);
+  if(j===i)gCapM.append('text').attr('class','cml').attr('x',b[0]).attr('y',b[1]).text(c[0]+' '+T(c[3]))});
+ scaleCapM()}
+function scaleCapM(){const s=1/k;gCapM.selectAll('path.cmv').style('stroke-width',3*s+'px');gCapM.selectAll('path.cmv.on').style('stroke-width',4.5*s+'px');gCapM.selectAll('circle').attr('r',6*s).style('stroke-width',2*s+'px');gCapM.selectAll('circle.on').attr('r',9*s);gCapM.selectAll('text').style('font-size',14*s+'px').attr('dx',12*s).attr('dy',-10*s).style('stroke-width',3.5*s+'px')}
+function capPlay(){if(capmT){clearInterval(capmT);capmT=0;capMove(capm?capm.i:0);return}if(!capm||capm.i>=CAPM.length-1)capm={i:-1};capmT=setInterval(()=>{if(!capm||capm.i>=CAPM.length-1){clearInterval(capmT);capmT=0;if(capm)capMove(capm.i);return}capMove(capm.i+1)},4000);capMove(capm.i+1)}
+function endCapM(){if(capmT){clearInterval(capmT);capmT=0}capm=null;gCapM.selectAll('*').remove()}
+defs.append('marker').attr('id','cmarr').attr('viewBox','0 0 10 10').attr('refX',8).attr('refY',5).attr('markerWidth',5).attr('markerHeight',5).attr('orient','auto-start-reverse').append('path').attr('d','M0,0L10,5L0,10z').attr('fill','#7a2e1a');
+// ---- 同期中国与世界 ----
+const CN=[[-2070,'夏（年代有争议）','Xia (dates debated)'],[-1600,'商','Shang'],[-1046,'西周','Western Zhou'],[-770,'东周（春秋战国）','Eastern Zhou'],[-221,'秦','Qin'],[-202,'西汉','Western Han'],[9,'新','Xin'],[25,'东汉','Eastern Han'],[220,'三国','Three Kingdoms'],[280,'西晋','Western Jin'],[317,'东晋','Eastern Jin'],[420,'南北朝','Northern and Southern dynasties'],[589,'隋','Sui'],[618,'唐','Tang'],[907,'五代十国','Five Dynasties'],[960,'北宋','Northern Song'],[1127,'南宋','Southern Song'],[1279,'元','Yuan'],[1368,'明','Ming'],[1644,'清','Qing'],[1912,'中华民国','Republic of China'],[1949,'中华人民共和国','People\'s Republic of China']];
+const WORLD=[[-776,'古希腊第一届奥运会（传统年代）','First Olympic Games (traditional date)'],[-509,'罗马共和国建立（传统年代）','Roman Republic founded (traditional)'],[-268,'阿育王在印度即位前后，大力弘扬佛教','Ashoka rules in India, spreading Buddhism'],[-27,'罗马帝国开始','Roman Empire begins'],[476,'西罗马帝国灭亡','Fall of the Western Roman Empire'],[622,'穆罕默德迁往麦地那，伊斯兰历元年','The Hijra; year 1 of the Islamic calendar'],[800,'查理曼加冕为罗马人皇帝','Charlemagne crowned emperor'],[1066,'诺曼征服英格兰','Norman Conquest of England'],[1096,'第一次十字军东征','First Crusade'],[1206,'成吉思汗建立蒙古帝国','Genghis Khan founds the Mongol Empire'],[1215,'英国《大宪章》','Magna Carta'],[1347,'黑死病传入欧洲','The Black Death reaches Europe'],[1453,'君士坦丁堡陷落','Fall of Constantinople'],[1492,'哥伦布到达美洲','Columbus reaches the Americas'],[1511,'葡萄牙攻占马六甲','Portugal takes Malacca'],[1517,'马丁·路德发起宗教改革','The Reformation begins'],[1603,'日本江户幕府建立','Tokugawa shogunate founded'],[1619,'荷兰建巴达维亚（今雅加达）','Dutch found Batavia (Jakarta)'],[1688,'英国光荣革命','Glorious Revolution in England'],[1776,'美国独立宣言','US Declaration of Independence'],[1789,'法国大革命','French Revolution'],[1824,'第一次英缅战争','First Anglo-Burmese War'],[1840,'中英鸦片战争','First Opium War'],[1868,'日本明治维新','Meiji Restoration'],[1885,'英国吞并上缅甸','Britain annexes Upper Burma'],[1887,'法属印度支那成立','French Indochina formed'],[1911,'辛亥革命','Xinhai Revolution'],[1914,'第一次世界大战爆发','World War I begins'],[1939,'第二次世界大战爆发','World War II begins'],[1945,'二战结束','World War II ends'],[1949,'中华人民共和国成立','People\'s Republic of China founded'],[1967,'东盟在曼谷成立','ASEAN founded in Bangkok'],[1997,'亚洲金融危机从泰国爆发','Asian financial crisis begins in Thailand'],[2020,'新冠疫情全球大流行','COVID-19 pandemic']];
+function drawCmp(){const el=$('cmp');if(!el)return;const cn=CN.filter(c=>c[0]<=year).pop();const w=WORLD.map(x=>[Math.abs(x[0]-year),x]).sort((a,b)=>a[0]-b[0]).slice(0,2).filter(x=>x[0]<=150).map(x=>x[1]).sort((a,b)=>a[0]-b[0]);
+ const L=LANG==='zh';el.innerHTML=`<div><span>${U('cmpH')}</span><span></span></div><div><span>${U('cmpCN')}</span><span><b>${cn?esc(L?cn[1]:cn[2]):'—'}</b>${cn&&year<-2070?'':''}</span></div><div><span>${U('cmpW')}</span><span>${w.length?w.map(x=>`<b>${fyL(x[0])}</b> ${esc(L?x[1]:x[2])}`).join('<br>'):'—'}</span></div>`}
+// ---- 学习路线与按王朝测验 ----
+const STG=[
+ ['史前与扶南','Prehistory and Funan',-2000,550,[['班清考古遗址位于泰国哪个府？',['乌隆他尼','清迈','素可泰','洛坤'],0,'班清在东北部的乌隆他尼府，1992年列入世界遗产。'],['三国时出访扶南的东吴使者是谁？',['康泰、朱应','周达观','郑和','玄奘'],0,'康泰、朱应南下出访扶南，是最早亲身记录扶南的中国人。'],['班清遗址最有名的出土器物是？',['红色涡纹彩陶','青花瓷','金叶表','玉佛'],0,'红色涡纹彩陶和青铜器显示这里很早就有稻作与冶金。'],['扶南大致位于今天哪一带？',['湄公河下游三角洲','清迈盆地','马来半岛南端','呵叻高原北部'],0,'扶南的港口在湄公河三角洲和暹罗湾沿岸。']]],
+ ['堕罗钵底、哈里奔猜与吴哥','Dvaravati, Haripunchai and Angkor',550,1238,[['堕罗钵底文化的主要创造者是？',['孟人','缅人','越人','马来人'],0,'堕罗钵底是孟人的佛教文化。'],['传说中哈里奔猜（南奔）的开国女王是？',['占玛黛维','素丽瑶泰','达拉拉萨米','诗纳卡琳'],0,'据编年史，她从罗斛（华富里）北上为王。'],['佛统大塔所在城市是哪个时期的中心？',['堕罗钵底','阿瑜陀耶','吞武里','兰纳'],0,'现存大塔是蒙固王在古塔基础上重修的。'],['本图中“吴哥王朝开始”标在哪一年？',['802','1238','1351','1431'],0,'阇耶跋摩二世于802年宣布独立，通常作为吴哥时代的开端。']]],
+ ['素可泰与兰纳','Sukhothai and Lanna',1238,1351,[['孟莱王在哪一年兴建清迈？',['1296','1238','1351','1782'],0,'因文甘城常受水患，他在素贴山脚下另建新城。'],['兰甘亨碑铭记于哪一年？',['1292','1238','1296','1351'],0,'碑铭年代与真伪在学界仍有争议。'],['1287年与孟莱王、兰甘亨结盟的是哪位国王？',['帕尧王昂孟','乌通王','法昂','蒂洛卡拉'],0,'史称“三王同盟”。'],['立泰王写的佛教宇宙论著作是？',['《三界经》','《三印法典》','《帕阿派玛尼》','《四朝代》'],0,'约成书于1345年。']]],
+ ['阿瑜陀耶','Ayutthaya',1351,1767,[['阿瑜陀耶建都于哪一年？',['1351','1238','1438','1569'],0,'1351年3月4日，乌通王建都。'],['纳黎萱在哪一年宣布摆脱东吁统治？',['1584','1569','1593','1605'],0,'他在边境的孟克朗以金杯倒水于地，宣布独立。'],['纳莱王的重臣华尔康来自哪里？',['希腊','葡萄牙','日本','波斯'],0,'他生于希腊的凯法利尼亚岛。'],['阿瑜陀耶最终陷落于哪一年？',['1767','1569','1782','1688'],0,'1767年4月7日被缅军攻破焚毁。']]],
+ ['吞武里','Thonburi',1767,1782,[['郑信的父亲祖籍哪里？',['广东潮州澄海','福建漳州','海南文昌','广西钦州'],0,'父亲是潮州澄海籍的华人。'],['吞武里位于湄南河的哪一岸？',['西岸','东岸','河中小岛','入海口外'],0,'1782年拉玛一世才把王都迁到东岸。'],['玉佛是从哪里被带回暹罗的？',['万象','吴哥','勃固','清迈'],0,'1778–1779年攻下万象后带回。'],['“断剑将军”指的是谁？',['帕耶披猜','纳黎萱','昭披耶却克里','乃通敏'],0,'他在披猜城外刀断仍奋战。']]],
+ ['曼谷王朝前期','Early Bangkok',1782,1868,[['曼谷官方的建城日（立城柱）是？',['1782年4月21日','1767年12月28日','1855年4月18日','1932年6月24日'],0,'这一天在拉达那哥欣岛上立了城柱。'],['《宝宁条约》签于哪一年？',['1855','1826','1893','1909'],0,'进口税定为3%，暹罗由此纳入世界市场。'],['《帕阿派玛尼》的作者是？',['顺通蒲','是勃拉','克立·巴莫','西巫拉帕'],0,'约1821年在狱中开始写作。'],['1826年带领被俘民众反抗老挝军的呵叻女英雄是？',['素拉纳丽（莫夫人）','素丽瑶泰','塔天卡萨蒂','达拉拉萨米'],0,'拉玛三世封她为“素拉纳丽”。']]],
+ ['改革与割地','Reform and territorial losses',1868,1932,[['暹罗彻底废除奴隶制的法律颁布于？',['1905','1874','1893','1932'],0,'1874年开始逐步废除，1905年《废奴法》彻底废除。'],['1893年法国炮舰闯入湄南河口的事件称为？',['北榄事件','宝宁事件','巴黎和会','北大年事件'],0,'随后暹罗割让湄公河东岸。'],['暹罗第一段国营铁路连接曼谷与哪里？',['阿瑜陀耶','清迈','呵叻','合艾'],0,'1896年3月26日通车。'],['1917年启用的红白蓝三色旗中，蓝色代表？',['国王','民族','宗教','大海'],0,'红色代表民族，白色代表宗教，蓝色代表国王。']]],
+ ['1932年以后','After 1932',1932,2027,[['结束君主专制的立宪革命发生在？',['1932年6月24日','1939年6月24日','1973年10月14日','1946年6月9日'],0,'民党发动几乎不流血的政变。'],['把国名从“暹罗”改为“泰国”的是哪届政府？',['銮披汶','比里','沙立','炳'],0,'1939年6月24日改名。'],['二战时拒绝向美国递交宣战书的泰国公使是？',['社尼·巴莫','克立·巴莫','比里·帕侬荣','銮披汶'],0,'他在美国组织了海外的“自由泰”运动。'],['拉玛十世的加冕大典在哪一年举行？',['2019','2016','2017','2025'],0,'2019年5月4日至6日。']]]
+];
+let lq=null;
+function lpDone(){try{return JSON.parse(localStorage.getItem('thmap-lp')||'{}')}catch(e){return{}}}
+function lpSave(i,sc){const d=lpDone();d[i]=Math.max(d[i]||0,sc);try{localStorage.setItem('thmap-lp',JSON.stringify(d))}catch(e){}}
+function learnPath(){endTrip();endQuiz();endCapM();sel=null;cityOpen=null;const d=lpDone(),n=Object.keys(d).length;
+ card(`<i hidden data-lpopen="1"></i><small>${U('lp')}</small><b>${U('lpT')}</b><p style="font-size:14px;color:var(--mute)">${U('lpTip',{n,t:STG.length})}</p><ul class="tl">${STG.map((s,i)=>`<li><button data-lps="${i}"><b>${d[i]!=null?'✓ '+d[i]+'/4':i+1}</b><span>${esc(LANG==='zh'?s[0]:s[1])} <small style="color:var(--mute)">${fyL(s[2])}–${s[3]>2026?U('now'):fyL(s[3])}</small></span></button></li>`).join('')}</ul><div class="row"><button data-lpq="place">${U('quiz')}</button></div>`)}
+function lpStage(i){const s=STG[i];if(!s)return;jump(s[2]<-1000?-1000:s[2]);
+ card(`<i hidden data-lpopen="1"></i><small>${U('lp')} · ${i+1}/${STG.length}</small><b>${esc(LANG==='zh'?s[0]:s[1])}</b><p>${U('lpRead')}</p><div class="row"><button data-lpq="${i}">${U('lpQ')}</button><button data-lpall="1">${U('lpBack')}</button></div>`)}
+function lpQuiz(i){const s=STG[i];lq={i,j:0,sc:0,ans:null};lpAsk()}
+function lpAsk(){const s=STG[lq.i],q=s[4][lq.j];const ord=lq.ord&&lq.ord.j===lq.j?lq.ord.o:[0,1,2,3].sort(()=>Math.random()-.5);lq.ord={j:lq.j,o:ord};
+ card(`<i hidden data-lpopen="1"></i><small>${U('lpQ')} · ${esc(LANG==='zh'?s[0]:s[1])} · ${lq.j+1}/4</small><b>${esc(q[0])}</b>${fbTag()}<div class="plist">${ord.map(o=>`<button data-lpa="${o}" class="${lq.ans==null?'':o===q[2]?'ok':o===lq.ans?'bad':''}" ${lq.ans!=null?'disabled':''}>${esc(q[1][o])}</button>`).join('')}</div>${lq.ans!=null?`<p class="kev">${lq.ans===q[2]?'✓ ':'✗ '}${esc(q[3])}</p><div class="row"><button data-lpn="1">${lq.j<3?U('lpNext'):U('lpEnd')}</button></div>`:''}`)}
+function lpEnd(){const s=STG[lq.i];lpSave(lq.i,lq.sc);const txt=U('lpShare',{s:LANG==='zh'?s[0]:s[1],n:lq.sc});
+ card(`<i hidden data-lpopen="1"></i><small>${U('lpQ')}</small><b>${esc(LANG==='zh'?s[0]:s[1])}：${lq.sc}/4</b><p>${U('lpCopy')}</p><textarea id="lpTxt" rows="3" readonly style="width:100%;font:inherit;font-size:14px">${esc(txt)}</textarea><div class="row"><button data-lpq="${lq.i}">${U('lpAgain')}</button>${lq.i<STG.length-1?`<button data-lps="${lq.i+1}">${U('lpNextS')}</button>`:''}<button data-lpall="1">${U('lpBack')}</button></div>`);lq=null}
+document.addEventListener('click',e=>{const t=e.target;let b;
+ if(b=t.closest('[data-cm]')){if(capmT){clearInterval(capmT);capmT=0}capMove(+b.dataset.cm);return}
+ if(t.closest('[data-cmplay]')){capPlay();return}
+ if(b=t.closest('[data-lps]')){lpStage(+b.dataset.lps);return}
+ if(b=t.closest('[data-lpq]')){b.dataset.lpq==='place'?startQuiz():lpQuiz(+b.dataset.lpq);return}
+ if(t.closest('[data-lpall]')){learnPath();return}
+ if((b=t.closest('[data-lpa]'))&&lq&&lq.ans==null){lq.ans=+b.dataset.lpa;if(lq.ans===STG[lq.i][4][lq.j][2])lq.sc++;lpAsk();return}
+ if(t.closest('[data-lpn]')&&lq){if(lq.j<3){lq.j++;lq.ans=null;lpAsk()}else lpEnd();return}
+ if(t.id==='lpTxt')t.select()});
+// ---- 中泰双语地名 ----
+function thOf(zh){const b=String(zh).split(/[（(]/)[0];const g=GAZ.find(x=>x[0]===b||x[0]===zh);if(!g)return '';const m=g[1].match(/[\u0E00-\u0E7F]+/g);return m?m[0]:''}
+function drawBi(){const on=$('tBi')&&$('tBi').checked;gCap.selectAll('text.cap').each(function(d){const el=d3.select(this);el.selectAll('tspan.th').remove();if(!on)return;const th=thOf(d[0]);if(th)el.append('tspan').attr('class','th').text(' '+th)});
+ gCity.selectAll('text.cth').remove();if(on){const s=1/k;gCity.selectAll('text.cth').data(CITY.filter(c=>thOf(c[0])&&!gCap.selectAll('text.cap').filter(d=>d[0].startsWith(c[0])).size())).join('text').attr('class','cth').attr('x',d=>proj([d[2],d[1]])[0]).attr('y',d=>proj([d[2],d[1]])[1]).text(d=>T(d[0])+' '+thOf(d[0]));scaleBi()}}
+function scaleBi(){const s=1/k;gCity.selectAll('text.cth').style('font-size',11*s+'px').attr('dx',6*s).attr('dy',4*s).style('stroke-width',3*s+'px')}
+// ---- 遗产照片链接 ----
+function herPhoto(h){const en=(TR[h[0]]||[h[0]])[0].replace(/\s*\(.*\)/,'');return `<p class="src"><a href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(en)}&title=Special:MediaSearch&type=image" target="_blank" rel="noopener">${U('herPh')}</a></p>`}
+Object.assign(UI,{capm:['迁都动画','Moving capitals','การย้ายราชธานี'],cmPrev:['‹ 上一步','‹ Back','‹ ก่อนหน้า'],cmNext:['下一步 ›','Next ›','ถัดไป ›'],cmPlay:['▶ 自动播放','▶ Play','▶ เล่น'],cmPause:['❚❚ 暂停','❚❚ Pause','❚❚ หยุด'],cmpH:['同期对照','Meanwhile','ในช่วงเดียวกัน'],cmpCN:['中国','China','จีน'],cmpW:['世界','World','โลก'],lp:['学习路线','Learning path','เส้นทางเรียนรู้'],lpT:['按王朝一步步学泰国史','Thai history, one period at a time','เรียนประวัติศาสตร์ไทยทีละยุค'],lpTip:['共 {t} 站，已完成 {n} 站。每站先浏览地图上的这一时期，再做 4 道题。','{t} stops, {n} done. Explore each period on the map, then take a 4-question quiz.','{t} ช่วง ทำแล้ว {n} ช่วง'],lpRead:['时间轴已跳到这一时期。拖动时间轴，看看右侧的政权、大事、人物和遗产，准备好后开始答题。','The timeline has jumped to this period. Explore the polities, events and sites, then start the quiz.','เส้นเวลาไปยังยุคนี้แล้ว สำรวจแล้วเริ่มทำแบบทดสอบ'],lpQ:['本朝小测验','Period quiz','แบบทดสอบประจำยุค'],lpBack:['返回路线','Back to path','กลับ'],lpNext:['下一题','Next','ข้อต่อไป'],lpEnd:['看成绩','See score','ดูคะแนน'],lpAgain:['再做一次','Try again','ทำอีกครั้ง'],lpNextS:['下一站 ›','Next stop ›','ช่วงต่อไป ›'],lpCopy:['把下面这段话复制给朋友，一起来学：','Copy this to share with friends:','คัดลอกเพื่อแชร์:'],lpShare:['我在“泰国历史时光机”的「{s}」小测验中答对了 {n}/4 题，你也来试试！','I got {n}/4 on the "{s}" quiz in the Thai History Time Machine. Try it!','ฉันได้ {n}/4 ในแบบทดสอบ "{s}" ลองดูสิ!'],tWar:['战争进军路线','War routes','เส้นทางสงคราม'],tBi:['中泰双语地名','Thai place names','ชื่อภาษาไทย'],warH:['战争路线','War route','เส้นทางสงคราม'],herPh:['在维基共享资源看照片 ↗','Photos on Wikimedia Commons ↗','ดูภาพที่ Wikimedia Commons ↗'],oldK:['曼谷王朝以前的名君','Great kings before Bangkok','กษัตริย์สำคัญก่อนรัตนโกสินทร์']});
 // 语言切换
 function applyStatic(){document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;
  document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=U(el.dataset.i)});
@@ -1374,7 +1524,8 @@ function buildTicks(){$('ticks').innerHTML=ERA.map((e,i)=>`<button style="left:$
 function setLang(l){if(l===LANG)return;LANG=l;try{localStorage.setItem('thmap-lang',l)}catch(e){}applyStatic();if(!ERA.length)return;buildTicks();gCap.selectAll('*').remove();draw();
  const co=$('card').classList.contains('on')&&$('card').querySelector('[data-culopen]');
  const ko=$('card').classList.contains('on')&&$('card').querySelector('[data-kopen]');
- if(ko){let [n,j]=ko.dataset.kopen.split(':');const jj=j==null||+j<0?null:+j;if(n[0]==='f'){n=n.slice(1);+n?showFig(n,jj):figList()}else +n?showKing(n,jj):kingList()}else if(co){const [t,v]=co.dataset.culopen.split(':');t==='c'?showCul(+v):t==='r'?showRegion(v):culTimeline()}else if(tour)tourStep(tour.i);else if(cityOpen)showCity(cityOpen);else if(sel&&sel[0]==='e')showEv(sel[1]);else if(sel&&sel[0]==='h')showHer(sel[1]);else if(rSel)showRoute(rSel);else if(placeOpen!=null)showPlace(placeOpen);else if($('card').classList.contains('on')&&!quiz&&!trip)closeCard()}
+ const cmo=$('card').classList.contains('on')&&$('card').querySelector('[data-capm]'),lpo=$('card').classList.contains('on')&&$('card').querySelector('[data-lpopen]');
+ if(cmo)capMove(+cmo.dataset.capm);else if(lpo)learnPath();else if(ko){let [n,j]=ko.dataset.kopen.split(':');const jj=j==null||+j<0?null:+j;if(n[0]==='f'){n=n.slice(1);+n?showFig(n,jj):figList()}else +n?showKing(n,jj):kingList()}else if(co){const [t,v]=co.dataset.culopen.split(':');t==='c'?showCul(+v):t==='r'?showRegion(v):culTimeline()}else if(tour)tourStep(tour.i);else if(cityOpen)showCity(cityOpen);else if(sel&&sel[0]==='e')showEv(sel[1]);else if(sel&&sel[0]==='h')showHer(sel[1]);else if(rSel)showRoute(rSel);else if(placeOpen!=null)showPlace(placeOpen);else if($('card').classList.contains('on')&&!quiz&&!trip)closeCard()}
 $('lang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)setLang(b.dataset.l)});
 applyStatic();
 
