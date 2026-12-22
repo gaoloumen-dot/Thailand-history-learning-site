@@ -176,6 +176,18 @@ input[type=range]{touch-action:pan-y}
 #askA .loc{margin:6px 0 0;padding-left:18px;list-style:disc;font-size:14px}#askA .loc li{margin:4px 0}
 .find-l{fill:var(--acc);font-weight:700;paint-order:stroke;stroke:var(--sea);pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.mon{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.mon button{min-width:3.2em;padding:4px 6px;font-size:13px}.mon button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.mon button.dim{opacity:.45}
+.thi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#6b3fa0;color:#fff;font-size:12px;margin-right:6px;vertical-align:1px}
+.thm circle{fill:#6b3fa0;stroke:#fff;stroke-width:1.5px;vector-effect:non-scaling-stroke}.thn{fill:#fff;text-anchor:middle;font-weight:600;pointer-events:none;stroke:none!important}.thl{fill:#4a2a70;stroke:#fffdf6;paint-order:stroke;font-weight:600;pointer-events:none}
+.plist.sty button{display:flex;align-items:center;gap:10px}.stsvg{color:#8a5a2b;flex:none}.stbig{display:flex;gap:14px;align-items:center;margin-top:8px}.stbig p{margin:0;font-size:14px}
+.thtl{list-style:none;padding:0;margin:8px 0 0}.thtl li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:6px;padding:3px 0;font-size:14px;align-items:start}.thtl li button{padding:1px 4px;font-size:13px}.thtl li span{color:var(--mute);text-align:center}
+.thst{margin:8px 0 0;padding-left:1.4em;font-size:14px}.thst li{padding:2px 0}
+.pov{margin-top:10px;padding:6px 10px;border-left:3px solid #6b3fa0;background:color-mix(in srgb,#6b3fa0 7%,transparent)}.pov span{font-weight:600;color:#6b3fa0;font-size:14px}.pov p{margin:2px 0 0;font-size:14px}
+#dq{width:100%;margin-top:8px;padding:6px 8px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+table.dict{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}table.dict td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}table.dict td:first-child{width:38%}table.dict td b{display:inline;font-size:16px;margin-right:6px}table.dict td span{color:var(--mute);font-size:13px}table.dict small{display:block;color:var(--mute);font-size:12px}
+.btnl{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:6px;color:var(--acc);text-decoration:none;font-size:14px}
+.fixl{font-size:12px;margin-top:6px!important;text-align:right}.fixl a{color:var(--mute)}
+.quiz #thlayer{display:none}
 </style>
 </head>
 <body>
@@ -193,7 +205,7 @@ input[type=range]{touch-action:pan-y}
  <p id="sum"></p>
  <div id="rul" aria-live="polite"></div>
  <div id="cmp"></div>
- <div class="modes"><button id="bAsk" data-i="ask" class="ask">AI 问答</button><button id="bTour" data-i="tour">故事导览</button><button id="bPeople" data-i="people">历史人物</button><button id="bLp" data-i="lp">学习路线</button><button id="bCapM" data-i="capm">迁都动画</button><button id="bQuiz" data-i="quiz">地名小测验</button><button id="bKing" data-i="bKing" data-kall="1">十王大事</button></div>
+ <div class="modes"><button id="bAsk" data-i="ask" class="ask">AI 问答</button><button id="bTour" data-i="tour">故事导览</button><button id="bPeople" data-i="people">历史人物</button><button id="bLp" data-i="lp">学习路线</button><button id="bCapM" data-i="capm">迁都动画</button><button id="bQuiz" data-i="quiz">地名小测验</button><button id="bKing" data-i="bKing" data-kall="1">十王大事</button><button id="bTheme" data-i="thBtn">生活与文化</button></div>
  <div id="card" aria-live="polite"></div>
  <div class="tog">
   <label><input type="checkbox" id="tHer" checked><span data-i="tHer">世界遗产与遗址</span></label>
@@ -523,7 +535,7 @@ function scaleMarks(){
  gLab.selectAll('text').style('stroke-width',3*s);
  gEv.selectAll('circle').attr('r',d=>(sel&&sel[0]==='e'&&EV[sel[1]]===d?9:6)*s);
  gHer.selectAll('path').attr('d',function(){const x=+this.dataset.x,y=+this.dataset.y,r=6*s;return `M${x},${y-r}L${x+r},${y}L${x},${y+r}L${x-r},${y}Z`});
- if(typeof scaleRoutes==='function')scaleRoutes();if(typeof scaleCulture==='function')scaleCulture();if(typeof scaleKing==='function')scaleKing();if(typeof scaleCapM==='function'){scaleCapM();scaleBi()}
+ if(typeof scaleRoutes==='function')scaleRoutes();if(typeof scaleCulture==='function')scaleCulture();if(typeof scaleKing==='function')scaleKing();if(typeof scaleTh==='function')scaleTh();if(typeof scaleCapM==='function'){scaleCapM();scaleBi()}
 }
 function hi(n){gPol.classed('dim',!!n);gPol.selectAll('g.era .pol').classed('hi',d=>d.properties.name===n);document.querySelectorAll('#pols li').forEach(l=>l.classList.toggle('hi',l.dataset.n===n))}
 function focusPol(n){const fs=curF.filter(f=>f.properties.name===n);if(!fs.length)return;const b=path.bounds({type:'FeatureCollection',features:fs}),r=$('mapwrap').getBoundingClientRect(),s=Math.max(1,Math.min(6,.8/Math.max((b[1][0]-b[0][0])/r.width,(b[1][1]-b[0][1])/r.height)));svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(r.width/2,r.height/2).scale(s).translate(-(b[0][0]+b[1][0])/2,-(b[0][1]+b[1][1])/2));showPol(fs[0].properties)}
@@ -532,7 +544,7 @@ function jump(y){stop();year=y;sl.value=yearToPos(y);render();saveHash()}
 let cityOpen=null;
 function showCity(n){const c=CITY.find(x=>x[0]===n);if(!c||quiz)return;endTrip();cityOpen=n;sel=null;saveHash();const capNow=CAP.filter(x=>x[0].startsWith(n)&&year>=x[3]&&year<x[4]).length;card(`<small>${U('cityH')}${capNow?' · '+U('capNow'):''}</small><b>${esc(T(c[0]))}</b>${fbTag()}<ul class="tl">${c[3].map(e=>`<li><button data-jy="${e[0]}" class="${year>=e[0]&&(c[3].find(z=>z[0]>e[0])?.[0]??9999)>year?'now':''}"><b>${esc(T(e[1]))}</b><span>${esc(e[2])}</span></button></li>`).join('')}</ul><p style="font-size:13px;color:var(--mute)">${U('cityTip')}</p>${srcHtml(srcOf(c[3].map(e=>e[2]).join('')+c[0]))}`)}
 let placeOpen=null,placeCard=false;
-function card(h){if(!placeCard)placeOpen=null;if(typeof tour!=='undefined'&&tour&&!tourCard)endTour();const c=$('card');c.innerHTML='<span class="grab" aria-hidden="true"></span><button class="x" aria-label="'+U('close')+'">×</button>'+h;c.classList.add('on');if(typeof capm!=='undefined'&&capm&&!h.includes('data-capm'))endCapM();if(typeof lq!=='undefined'&&lq&&!h.includes('data-lpopen'))lq=null;if(typeof kingOpen!=='undefined'&&kingOpen&&!h.includes('data-kopen')){kingOpen=null;gKing.selectAll('*').remove();drawKingKeys()}if(c.scrollIntoView&&ERA.length&&!(window.matchMedia&&matchMedia('(max-width:700px)').matches)){const r=c.getBoundingClientRect(),a=c.closest('aside');if(a&&(r.top<a.getBoundingClientRect().top||r.top>innerHeight-80))c.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function card(h){if(!placeCard)placeOpen=null;if(typeof tour!=='undefined'&&tour&&!tourCard)endTour();const c=$('card');c.innerHTML='<span class="grab" aria-hidden="true"></span><button class="x" aria-label="'+U('close')+'">×</button>'+h;c.classList.add('on');if(typeof capm!=='undefined'&&capm&&!h.includes('data-capm'))endCapM();if(thOpen&&!h.includes('data-thopen')){thOpen=null;gTh.selectAll('*').remove()}if(typeof fixLink==='function')c.insertAdjacentHTML('beforeend',fixLink(c));if(typeof lq!=='undefined'&&lq&&!h.includes('data-lpopen'))lq=null;if(typeof kingOpen!=='undefined'&&kingOpen&&!h.includes('data-kopen')){kingOpen=null;gKing.selectAll('*').remove();drawKingKeys()}if(c.scrollIntoView&&ERA.length&&!(window.matchMedia&&matchMedia('(max-width:700px)').matches)){const r=c.getBoundingClientRect(),a=c.closest('aside');if(a&&(r.top<a.getBoundingClientRect().top||r.top>innerHeight-80))c.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function showEv(n,j){const x=EV[n];if(j&&(x[0]<ERA[cur].a||x[0]>=ERA[cur].b||x[0]!==year))jump(x[0]);sel=['e',n];cityOpen=null;endTrip();saveHash();card(`<small>${esc(T(x[1]))}</small><b>${esc(T(x[2]))}</b>${x[5]?`<p>${esc(T(x[5]))}</p>`:''}${quoHtml(x[0])}${srcHtml([...srcOf(x[2]+x[5]),...QUO.filter(q=>q[0]===x[0]).map(q=>q[2])])}`);mark('#evs [data-ev]','ev',n);scaleMarks()}
 function showHer(n){const h=HER[n];sel=['h',n];cityOpen=null;endTrip();saveHash();card(`<small>${h[5]?U('whsY',{y:h[5]}):U('sig')}</small><b>${esc(T(h[0]))}</b>${fbTag()}<p>${esc(h[6])}</p>${herPhoto(h)}${srcHtml(h[0].includes('洛坤')?['whs','prd']:h[5]?['whs','doc']:['doc','th'])}`);mark('#hers [data-h]','h',n)}
 function showPol(p){sel=null;cityOpen=null;endTrip();saveHash();card(`<small>${esc(T(ERA[cur].title))}</small><b>${esc(T(p.name))}</b>${p.v?`<p>${esc(U('vasP',{v:T(p.v)}))}</p>`:''}<p style="font-size:13px;color:var(--mute)">${U('polNote')}</p>${srcHtml(['doc',...srcOf(p.name)])}`)}
@@ -722,7 +734,7 @@ cardEl.addEventListener('click',e=>{
  if(e.target.closest('.x')){closeCard();return}
  const c=e.target.closest('[data-gc]');if(c){showCity(c.dataset.gc);return}
  const y=e.target.closest('[data-gy]');if(y){jump(+y.dataset.gy);return}});
-function closeCard(){placeOpen=null;if(typeof endCapM==='function')endCapM();if(kingOpen){kingOpen=null;gKing.selectAll('*').remove();drawKingKeys()}if(quiz)endQuiz();endTrip();cardEl.classList.remove('on');sel=null;cityOpen=null;rSel=null;gFind.selectAll('*').remove();saveHash();render()}
+function closeCard(){placeOpen=null;if(thOpen){thOpen=null;gTh.selectAll('*').remove()}if(typeof endCapM==='function')endCapM();if(kingOpen){kingOpen=null;gKing.selectAll('*').remove();drawKingKeys()}if(quiz)endQuiz();endTrip();cardEl.classList.remove('on');sel=null;cityOpen=null;rSel=null;gFind.selectAll('*').remove();saveHash();render()}
 const mob=matchMedia('(max-width:700px)');
 function placeSheet(){if(!mob.matches){cardEl.style.bottom='';cardEl.style.maxHeight='';return}
  const r=$('tl').getBoundingClientRect(),H=innerHeight;
@@ -957,6 +969,7 @@ function buildKB(){const D=[];const add=(t,y,p,pl,kind)=>D.push({id:'d'+D.length
  TOURS.forEach(t=>t.s.forEach(s=>add(`${t.n[0]}·${s[3][0]}（${s[0]}）：${s[4][0]}`,s[0],s[1],null,'导览')));
  QUO.forEach(q=>add(`${q[3]}：${q[1]}`,q[0],null,null,'史籍'));
  if(typeof CAPM!=='undefined')CAPM.forEach(c=>add(`迁都·${c[0]}·${c[4]}：${c[6]}`,c[0],c[2],c[3],'迁都'));
+ if(typeof THKB==='function')THKB(add);
  if(typeof FIG!=='undefined')FIG.forEach(f=>f[8].forEach(e=>add(`${f[1]}（${lifeL(f)}）·${e[1]}·${e[2]}：${e[7]||''}`,e[0],e[5]==null?null:[e[6],e[5]],e[5]==null?null:e[4],'人物')));
  if(typeof KINGS!=='undefined')KINGS.forEach(kk=>kk[8].forEach(e=>add(`${kk[1]}（${kk[4]}–${kk[5]>2026?'今':kk[5]}在位）·${e[1]}·${e[2]}：${e[7]}`,e[0],e[5]==null?null:[e[6],e[5]],e[5]==null?null:e[4],'国王')));
  if(typeof CUL!=='undefined'){CUL.forEach(c=>add(`${c[1]}·${c[4]}${c[6]?'（年代有争议）':''}：${c[5]}`,c[0],[c[8],c[9]],null,'文化'));REG.forEach(r=>add(`${r[1]}——语言：${r[3]}；文字：${r[4]}；饮食：${r[5]}；形成：${r[6]}`,null,r[2],null,'文化'))}
@@ -1513,6 +1526,188 @@ function scaleBi(){const s=1/k;gCity.selectAll('text.cth').style('font-size',11*
 // ---- 遗产照片链接 ----
 function herPhoto(h){const en=(TR[h[0]]||[h[0]])[0].replace(/\s*\(.*\)/,'');return `<p class="src"><a href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(en)}&title=Special:MediaSearch&type=image" target="_blank" rel="noopener">${U('herPh')}</a></p>`}
 Object.assign(UI,{capm:['迁都动画','Moving capitals','การย้ายราชธานี'],cmPrev:['‹ 上一步','‹ Back','‹ ก่อนหน้า'],cmNext:['下一步 ›','Next ›','ถัดไป ›'],cmPlay:['▶ 自动播放','▶ Play','▶ เล่น'],cmPause:['❚❚ 暂停','❚❚ Pause','❚❚ หยุด'],cmpH:['同期对照','Meanwhile','ในช่วงเดียวกัน'],cmpCN:['中国','China','จีน'],cmpW:['世界','World','โลก'],lp:['学习路线','Learning path','เส้นทางเรียนรู้'],lpT:['按王朝一步步学泰国史','Thai history, one period at a time','เรียนประวัติศาสตร์ไทยทีละยุค'],lpTip:['共 {t} 站，已完成 {n} 站。每站先浏览地图上的这一时期，再做 4 道题。','{t} stops, {n} done. Explore each period on the map, then take a 4-question quiz.','{t} ช่วง ทำแล้ว {n} ช่วง'],lpRead:['时间轴已跳到这一时期。拖动时间轴，看看右侧的政权、大事、人物和遗产，准备好后开始答题。','The timeline has jumped to this period. Explore the polities, events and sites, then start the quiz.','เส้นเวลาไปยังยุคนี้แล้ว สำรวจแล้วเริ่มทำแบบทดสอบ'],lpQ:['本朝小测验','Period quiz','แบบทดสอบประจำยุค'],lpBack:['返回路线','Back to path','กลับ'],lpNext:['下一题','Next','ข้อต่อไป'],lpEnd:['看成绩','See score','ดูคะแนน'],lpAgain:['再做一次','Try again','ทำอีกครั้ง'],lpNextS:['下一站 ›','Next stop ›','ช่วงต่อไป ›'],lpCopy:['把下面这段话复制给朋友，一起来学：','Copy this to share with friends:','คัดลอกเพื่อแชร์:'],lpShare:['我在“泰国历史时光机”的「{s}」小测验中答对了 {n}/4 题，你也来试试！','I got {n}/4 on the "{s}" quiz in the Thai History Time Machine. Try it!','ฉันได้ {n}/4 ในแบบทดสอบ "{s}" ลองดูสิ!'],tWar:['战争进军路线','War routes','เส้นทางสงคราม'],tBi:['中泰双语地名','Thai place names','ชื่อภาษาไทย'],warH:['战争路线','War route','เส้นทางสงคราม'],herPh:['在维基共享资源看照片 ↗','Photos on Wikimedia Commons ↗','ดูภาพที่ Wikimedia Commons ↗'],oldK:['曼谷王朝以前的名君','Great kings before Bangkok','กษัตริย์สำคัญก่อนรัตนโกสินทร์']});
+// ==== 第 11 批：生活、艺术与信仰专题 ====
+Object.assign(SRC,{sgk:['Songkran (Thailand)（维基百科）','https://en.wikipedia.org/wiki/Songkran_(Thailand)'],lk:['Loy Krathong（维基百科）','https://en.wikipedia.org/wiki/Loy_Krathong'],bbf:['Rocket Festival（维基百科）','https://en.wikipedia.org/wiki/Rocket_Festival'],ptk:['Phi Ta Khon（维基百科）','https://en.wikipedia.org/wiki/Phi_Ta_Khon'],ubc:['Ubon Ratchathani Candle Festival（维基百科）','https://en.wikipedia.org/wiki/Ubon_Ratchathani_Candle_Festival'],ckp:['Chak Phra（维基百科）','https://en.wikipedia.org/wiki/Chak_Phra'],neg:['Nine Emperor Gods Festival（维基百科）','https://en.wikipedia.org/wiki/Nine_Emperor_Gods_Festival'],tart:['Thai art（维基百科）','https://en.wikipedia.org/wiki/Thai_art'],prg:['Prang (architecture)（维基百科）','https://en.wikipedia.org/wiki/Prang_(architecture)'],sak:['Sakdina（维基百科）','https://en.wikipedia.org/wiki/Sakdina'],phr:['Phrai（维基百科）','https://en.wikipedia.org/wiki/Phrai'],slv:['Slavery in Thailand（维基百科）','https://en.wikipedia.org/wiki/Slavery_in_Thailand'],flm:['Floating market（维基百科）','https://en.wikipedia.org/wiki/Floating_market'],rng:['Rangsit canal（维基百科）','https://en.wikipedia.org/wiki/Rangsit_canal'],rice:['Rice production in Thailand（维基百科）','https://en.wikipedia.org/wiki/Rice_production_in_Thailand'],wom:['Women in Thailand（维基百科）','https://en.wikipedia.org/wiki/Women_in_Thailand'],ayk:['Ayutthaya Kingdom（维基百科）','https://en.wikipedia.org/wiki/Ayutthaya_Kingdom'],mon2:['Mon people（维基百科）','https://en.wikipedia.org/wiki/Mon_people'],anu:['Anouvong（维基百科）','https://en.wikipedia.org/wiki/Anouvong'],hsb:['Hsinbyushin（维基百科）','https://en.wikipedia.org/wiki/Hsinbyushin'],ramk:['Ramakien（维基百科）','https://en.wikipedia.org/wiki/Ramakien'],khon:['Khon（维基百科）','https://en.wikipedia.org/wiki/Khon'],nangy:['Nang yai（维基百科）','https://en.wikipedia.org/wiki/Nang_yai'],muay:['Muay Thai（维基百科）','https://en.wikipedia.org/wiki/Muay_Thai'],skl:['Sangkhalok ceramic ware（维基百科）','https://en.wikipedia.org/wiki/Sangkhalok_ceramic_ware'],jpth:['Japan–Thailand relations（维基百科）','https://en.wikipedia.org/wiki/Japan%E2%80%93Thailand_relations'],phk:['History of Phuket（维基百科）','https://en.wikipedia.org/wiki/Junk_Ceylon'],ksb:['Phraya Ratsadanupradit Mahitsaraphakdi（维基百科）','https://en.wikipedia.org/wiki/Phraya_Ratsadanupradit_Mahitsaraphakdi'],pvh:['Temple of Preah Vihear（维基百科）','https://en.wikipedia.org/wiki/Temple_of_Preah_Vihear'],bow:['Bowring Treaty（维基百科）','https://en.wikipedia.org/wiki/Bowring_Treaty']});
+// ---- 1 节庆：[名称, 英文, 月份数组, 时间说明, [[地点,纬,经]], 来历, 各地差异, 出处] ----
+const FEST=[
+['宋干节（泼水节）','Songkran',[4],'每年4月13日起，法定假期一般为13–15日',[['曼谷',13.75,100.49],['清迈',18.79,98.99],['碧武里',13.11,99.94],['邦盛—芭提雅',13.18,100.90]],'“宋干”来自梵语saṅkrānti，意思是“移动、经过”，指太阳进入白羊宫，是传统的太阳历新年。习俗有布施僧人、向长辈手上浇香水求祝福（浴手礼）、浴佛、堆沙塔，以及后来最出名的互相泼水。泰国官方新年在1888年以前就是宋干，后改为4月1日，1940年起改为1月1日。2024年列入联合国教科文组织非物质文化遗产名录。','中部重视打扫房屋、做功德和堆沙塔；北部在13日鸣枪或放鞭炮驱赶厄运，清迈等地按传统历法另算日期；东部邦盛、芭提雅在法定假期之后还有“流水日”继续庆祝；碧武里有牛车泼水的习俗。','sgk'],
+['火箭节（Bun Bang Fai）','Rocket Festival',[5,6],'传统历六月，通常在5–6月雨季开始时；益梭通一般在5月中旬的周末',[['益梭通',15.79,104.15],['廊开',17.88,102.74],['黎逸（素旺纳普）',15.61,103.80]],'起源于佛教以前的丰产祭祀。传说蟾蜍王与天神帕亚天（Phaya Thaen）交战，人们放土火箭提醒天神按约降雨。一般说是为了求雨、准备插秧，但也有学者指出当地神话的意思是“雨水带来火箭”。','这是东北部伊森和老挝共同的节日，老挝各省都过，泰国以益梭通最为盛大。各村自制火箭比赛高度，还有游行和民间歌舞。','bbf'],
+['鬼面节（Phi Ta Khon）','Phi Ta Khon',[6,7],'每年3–7月间，由当地神婆择日，多在6月底至7月初',[['黎府丹赛县',17.28,101.15]],'它是佛教“大功德节”（Bun Luang）的一部分，与《维桑达拉本生经》有关：菩萨王子长途归来，众人以为他已死，热闹的欢迎声惊醒了亡灵。','只在黎府丹赛县最为有名。人们戴用棕榈叶鞘和糯米蒸笼做成的鬼面具，穿拼布衣、挂铃铛游行，第二天也放火箭求雨，第三天听僧人讲经。','ptk'],
+['乌汶蜡烛节','Ubon Candle Festival',[7],'三宝佛节和守夏节（入夏安居）前后，通常在7月',[['乌汶',15.24,104.85]],'源于安居开始时向僧人献蜡烛的传统，让僧人在雨季闭关期间有光照明。','乌汶的特色是雕刻巨型蜡烛：每座代表一座寺庙或一个地区，雕成佛教和印度教神话场景，守夏节早上在城中游行。这些蜡烛从不点燃。','ubc'],
+['九皇斋节（素食节）','Nine Emperor Gods Festival',[9,10],'农历九月初一前夕起，共九天（公历多在9–10月）',[['普吉',7.89,98.40],['合艾',7.01,100.47]],'这是华人的道教节日，信众在九天里吃素、穿白衣、保持身心清净，最后一天把九皇大帝送回水中。','普吉的规模最大，乩童（ม้าทรง）会以刺穿脸颊、过火、爬刀梯等方式游行。合艾、曼谷、清迈等地有大量素食摊，泰国人见到黄底红字的“斋”字旗就知道有素食。','neg'],
+['拖佛节（Chak Phra）','Chak Phra',[10],'泰历十一月下弦第一天，即出夏节（安居结束），通常在10月',[['素叻他尼',9.14,99.33],['洛坤',8.43,99.96],['博他仑',7.62,100.07]],'纪念佛陀在忉利天为母亲说法后，沿水晶梯返回人间。','南部最有名的是素叻他尼达比河畔，持续九天九夜：上百座寺庙的佛像用彩车在路上拖行，或用船在河上拖行，还有龙舟赛，吃用棕榈叶包的糯米椰浆粽（khanom tom）。洛坤、博他仑、北大年和苏梅岛也有。','ckp'],
+['水灯节与天灯节（Yi Peng）','Loy Krathong and Yi Peng',[11],'泰历十二月月圆之夜，通常在11月',[['素可泰',17.02,99.70],['清迈',18.79,98.99],['曼谷',13.75,100.49]],'人们把装着蜡烛、香和花的水灯放入河中，感谢水神（帕梅空卡），也象征放下怒气和烦恼。流行的“娘诺帕玛”故事说节日始于素可泰，但维基百科指出这个故事可能是19世纪拉玛三世时期的文学创作，最早的图像证据反而是柬埔寨巴戎寺的浮雕。二战前它主要是曼谷上层的节日，1960年代起随旅游推广才普及全国。','兰纳地区同一个月圆之日过“Yi Peng”（意为“第二个月的月圆”），以放天灯（khom loi）为特色，清迈最为盛大。素可泰历史公园的水灯节灯光表演也很有名。','lk']
+];
+// ---- 2 艺术风格：[名称, 英文, 年代, 区间, 佛像特征, 建筑特征, 示意图键, 示例[[名,纬,经]], 认法口诀] ----
+const STY=[
+['堕罗钵底风格','Dvaravati',' 6–12世纪',[550,1100],'对称端正，或站或坐于宝座上，常与法轮一起出现；多用坚硬的青色石灰岩或石英岩雕刻，配灰泥和陶塑装饰。受印度笈多和后笈多艺术影响。','早期佛塔多已残损，常见方形或圆形砖基；法轮石雕是最有代表性的器物。','wheel',[['佛统',13.82,100.06],['乌通',14.37,99.89]],'看到石雕法轮和面容端庄、衣纹很少的石佛，多半是堕罗钵底。'],
+['室利佛逝风格（南部）','Srivijaya',' 8–13世纪',[700,1300],'多为青铜像和泥制供养佛牌，题材有观世音菩萨、龙王护佛等，带有浓厚的大乘佛教色彩。','代表作是猜耶的大舍利寺佛塔，方形基座、层层收分。','tier',[['猜耶大舍利寺',9.38,99.18]],'在南部看到观音菩萨和方形多层塔，想到室利佛逝。'],
+['华富里（高棉）风格','Lopburi / Khmer',' 11–13世纪',[1000,1300],'印度教神像和大乘佛像并存，石雕和青铜像居多；佛像常见龙王（那伽）护佛。','以“巴朗”（prang）塔为标志：像玉米棒一样层层收小的塔身，象征须弥山，门楣有精细的石雕。','prang',[['披迈',15.22,102.49],['帕侬荣',14.53,102.94],['华富里三塔寺',14.80,100.61]],'玉米棒形的石塔、门楣浮雕，就是高棉风格。'],
+['素可泰风格','Sukhothai',' 13–15世纪',[1238,1438],'比例修长优雅，头顶有火焰形的光焰，面容安详。坐像多为半跏趺坐、右手触地；最独特的是“行走佛”：一脚在前、右手举到胸前。','标志是“莲花苞”塔（phum khao bin）：细长的塔身顶部像一朵含苞的莲花。宋加洛青瓷也属这一时期。','lotus',[['素可泰历史公园',17.02,99.70],['西萨查那莱',17.42,99.79]],'火焰光焰＋行走佛＋莲花苞塔，是素可泰的三大记号。'],
+['兰纳（清盛）风格','Lanna / Chiang Saen',' 14–19世纪',[1292,1900],'一类是圆脸、带笑、发卷粗大；另一类是鹅蛋脸、头顶火焰光焰（受素可泰影响）。','钟形佛塔立在高高的基座上，平面从圆形逐渐变为多角形，例如素贴山双龙寺的塔；寺庙木构屋顶层层叠叠、坡度陡。','bellH',[['素贴山双龙寺',18.80,98.92],['清迈契迪龙寺',18.787,98.987]],'圆脸带笑的佛像、高基座的钟形塔，通常是兰纳。'],
+['乌通风格','U Thong',' 12–15世纪',[1150,1450],'受堕罗钵底影响最深，也吸收华富里和素可泰的元素；青铜铸造精良，后期也出现火焰光焰。','八角形基座和八角形塔身的佛塔；木构佛殿屋顶较低。','oct',[['乌通',14.37,99.89],['素攀武里',14.47,100.12]],'阿瑜陀耶早期和中部西边的古佛，常带乌通风格。'],
+['阿瑜陀耶风格','Ayutthaya',' 14–18世纪',[1351,1767],'融合素可泰、高棉、印度、波斯、中国、日本和欧洲的元素；后期流行头戴王冠、身穿王服的“盛装佛”。漆器和螺钿镶嵌也很出色。','既有沿袭高棉的巴朗塔（如拉嘉布拉那寺），也有钟形塔（如帕西讪佩寺的三座塔）。','prangB',[['拉嘉布拉那寺',14.358,100.567],['帕西讪佩寺',14.356,100.558]],'看到戴王冠的盛装佛、红砖巴朗塔和成排的钟形塔，多半是阿瑜陀耶。'],
+['曼谷（拉达那哥欣）风格','Rattanakosin',' 1782年至今',[1782,2027],'拉玛一世时复兴阿瑜陀耶晚期的风格：色彩鲜艳、大量贴金。拉玛三世喜爱中国式屋顶和装饰；拉玛四世引入西方透视和新古典元素；拉玛五世时出现泰西合璧的建筑。','细长挺拔的巴朗塔（郑王庙）、贴满彩瓷的塔身，以及“折角”（多棱角）佛塔。','slim',[['郑王庙',13.744,100.489],['玉佛寺',13.751,100.492]],'彩瓷贴面、金光闪闪、有中国石像或西式立面的，是曼谷王朝。']
+];
+// ---- 3 普通人的历史：[标题, 英文, 年, 正文, 要点[[年,文字]], 地点[[名,纬,经]], 出处] ----
+const FOLK=[
+['萨克迪纳：人人有个“数字”','Sakdina ranks',1454,'萨克迪纳的字面意思是“田地的威望”。从阿瑜陀耶到曼谷王朝早期，每个人都有一个代表“可拥有多少莱土地”的数字，用来排定尊卑先后（维基百科指出没有证据显示真按这个数字分地）。戴莱洛迦纳王在1454年把贵族的爵衔系统化。',[[1454,'爵衔与萨克迪纳等级系统化'],[null,'《三印法典》中的数字：副王100,000；昭披耶却克里10,000；学问僧600；平民20；奴隶5'],[null,'1945年后，“萨克迪纳”成了批评等级权力的常用词。集·普米萨视之为剥削性的“封建”残余，克立·巴莫则认为它是与欧洲封建制根本不同的泰式社会组织']],[['阿瑜陀耶',14.35,100.57]],['sak','tri'],[128]],
+['派（Phrai）：一年要为国家干半年活','Phrai and corvée',1600,'绝大多数平民是“派”（ไพร่），即自由民，但必须登记在某位“门乃”（主管官员）名下，每年有一半的月份要服兵役或徭役。到16世纪末，不少派逃进森林或贿赂征兵官；阿瑜陀耶晚期出现了“富派”，徭役制度逐渐松弛。拉玛五世的改革用征兵制取代了这套制度（1905年《兵役法》）。',[[null,'平民每年服役半年，归门乃管辖'],[1590,'16世纪末，派逃入森林或贿赂官员以逃避征发'],[1905,'实行征兵制']],[['阿瑜陀耶',14.35,100.57]],['phr','sak','ayk']],
+['奴隶（That）：从战俘到债务','Slavery',1874,'人会因为战争被俘、欠债或生于奴隶家庭而成为“that”（ทาส）。拉玛五世从1874年起逐步废除奴隶制：规定国王即位后出生的奴隶子女满21岁获得自由；1905年的法令为赎身价设下递减上限，几年内事实上终结了奴隶制；1908年刑法禁止买卖奴隶，1915年奴隶制在法律上完全消失。',[[1874,'奴隶子女满21岁即获自由'],[1905,'设定递减的赎身价上限，奴隶制事实上终结'],[1908,'刑法禁止买卖奴隶'],[1915,'奴隶制在法律上完全消失']],[['曼谷',13.75,100.49]],['slv','sak'],[5]],
+['稻作与水上生活','Rice and life on the water',1866,'泰国人大多沿河而居，河道就是道路和集市。阿瑜陀耶时代的稻作依靠每年的洪水周期，而不是犁耕；17–18世纪华南人口增长、饥荒频仍，中国对暹罗大米的需求越来越大。曼谷早期水上市场兴盛，后来公路铁路取代了运河，市场纷纷上岸。“水上市场”（talat nam）这个说法是拉玛六世时简化而来的。',[[1700,'17–18世纪，华南对暹罗大米的需求大增'],[1866,'开凿丹嫩沙多运河（1866–1868），今为最有名的水上市场'],[1890,'拉玛五世下令开凿兰实运河，是暹罗第一个灌溉工程'],[1916,'设立兰实水稻试验站'],[2011,'2011年泰国一度是世界第一大米出口国']],[['丹嫩沙多',13.52,99.96],['兰实',14.02,100.73],['阿瑜陀耶',14.35,100.57]],['flm','rng','rice','ayk'],[116,5],['班清稻作农业']],
+['女性：市场的主人','Women in Thai history',1600,'明朝随郑和下西洋的马欢在《瀛涯胜览》里记载，暹罗的日常事务多由妇女主持。阿瑜陀耶时期的外国旅人一再注意到，市场上做买卖的多是女性。平民和农村女性相对自由，贵族女性反而受到更多约束。',[[null,'15世纪：马欢记暹罗日常事务多由妇女主持'],[1885,'红十字会的前身“红乌纳隆会”成立'],[1932,'女性获得投票权，是亚洲最早的国家之一；同年成立第一个女性权利组织'],[1949,'第一位女议员当选'],[2011,'第一位女总理英拉上任（至2014年）']],[['阿瑜陀耶',14.35,100.57],['曼谷',13.75,100.49]],['wom','ayk'],[101,104,111,112]],
+['被迁徙的人们','People moved by war',1827,'在人口稀少的中南半岛，抢人比抢地更重要。战争结束时，胜利者往往把整城整村的人口迁走，这深刻地改变了各地的族群分布。',[[1584,'纳黎萱把北方诸城的人口南迁，宋加洛窑业随之衰落（一说）'],[1661,'孟人起事失败，大批孟人经三塔关逃入阿瑜陀耶'],[1767,'阿瑜陀耶陷落，大批工匠、乐师和王族被掳往阿瓦，后裔称“约达雅人”'],[1779,'暹罗攻下万象，把玉佛和人口带回'],[1814,'孟人起事被镇压后，又一大批孟人迁入暹罗，定居巴克莱、帕巴登等地'],[1827,'昭阿努之战后，大批老挝人被迁往暹罗境内；今天伊森地区的老族人口远多于老挝本国']],[['巴克莱（暖武里）',13.91,100.50],['帕巴登',13.66,100.53],['呵叻',14.97,102.10],['阿瓦（今缅甸）',21.86,95.98]],['mon2','anu','hsb','skl'],[206],['老挝人大批迁入呵叻高原']]
+];
+// ---- 4 文学与表演 / 5 贸易与物产：同 FOLK 结构 ----
+const ARTS=[
+['《拉玛坚》：泰国版《罗摩衍那》','Ramakien',1797,'《拉玛坚》是泰国的国家史诗，改编自印度的《罗摩衍那》。拉玛六世考证其来源包括蚁垤的《罗摩衍那》《毗湿奴往世书》和《哈努曼剧》。故事被搬进阿瑜陀耶的风土人情里，人物有了泰国名字：帕兰（罗摩）、喃悉达（悉多）、托沙甘（罗波那），还加入了佛教和泰国精灵信仰的元素。阿瑜陀耶时代的多个版本在1767年毁于战火。',[[1767,'阿瑜陀耶陷落，多个旧版本失传'],[1797,'拉玛一世主持重编（约1797–1807年），并亲自写了部分章节'],[null,'拉玛二世为孔剧改写，加重了猴将哈努曼的戏份，并改成圆满结局'],[null,'曼谷玉佛寺回廊的壁画画的就是《拉玛坚》的故事']],[['玉佛寺',13.751,100.492]],['ramk'],[1,2]],
+['孔剧：戴面具的舞剧','Khon',1529,'孔剧是一种宫廷舞剧：演员不说话，由旁边的合唱队叙事，剧情取自《拉玛坚》。魔王和猴子角色戴面具，大部分人类角色不戴。最受欢迎的角色是猴将哈努曼。柬埔寨的“Lakhon Khol”是与它同源的剧种。',[[1529,'约1529年的《帕罗赋》已提到孔剧'],[1687,'法国使节拉卢贝尔描述了戴着狰狞面具的舞者']],[['阿瑜陀耶',14.35,100.57],['曼谷',13.75,100.49]],['khon','ramk']],
+['皮影戏：大皮影与南部小皮影','Nang yai and nang talung',1458,'大皮影（Nang yai）用整张牛皮或水牛皮镂刻上色，每件三四公斤，表演者举着皮影在白幕前起舞，后面燃火照明，配合派帕乐队和旁白，演的也是《拉玛坚》。泰国文献最早在1458年提到它。南部的小皮影（Nang talung）因博他仑府而得名，皮影小得多，题材更贴近生活。',[[1458,'泰国文献最早提到大皮影'],[null,'今天叻丕的卡依寺、碧武里、信武里、夜功和罗勇仍有大皮影团']],[['叻丕卡依寺',13.69,99.83],['博他仑',7.62,100.07]],['nangy']],
+['泰拳：从战场到擂台','Muay Thai',1921,'泰拳最早的文字记载之一，是1296年孟莱王时代的北部习惯法；1431年的碑铭提到暹罗拳手参与攻打吴哥。“乃卡农通在缅甸王面前连胜十人”的故事家喻户晓，每年3月17日的“泰拳日”就是纪念他，但学者认为这是20世纪才成形的传说。',[[1296,'孟莱王时代的北部习惯法提到拳术'],[1455,'戴莱洛迦纳王设立宫廷拳术部门'],[1767,'乃卡农通的故事（传说）'],[1887,'拳术列入全国体育课程'],[1921,'第一座固定拳台（Suan Kulap学院）'],[null,'拉玛七世时（1925–1935）制定规则、裁判和回合制，拳手开始戴拳套']],[['清迈',18.79,98.99],['曼谷',13.75,100.49]],['muay']]
+];
+const TRADE=[
+['宋加洛瓷器','Sangkhalok ceramics',1350,'素可泰的西萨查那莱一带沿永河分布着186座古窑，班高诺伊等窑区有至少200处窑址。最有名的是青瓷，颜色被称为“乌鸦蛋色”。它们经由阿瑜陀耶的华人商人出口，远销菲律宾吕宋（随葬品）和日本（被称为“宋胡录”，用于茶道）。',[[1238,'窑址年代一般定为1238–1767年'],[1350,'14世纪起大量生产釉瓷'],[1584,'一说纳黎萱迁走北方人口后窑业衰落'],[1600,'17世纪中国青花瓷回到市场，宋加洛瓷失去竞争力']],[['西萨查那莱窑址',17.47,99.75],['阿瑜陀耶',14.35,100.57]],['skl']],
+['鹿皮与苏木：卖到日本','Deerskins and sappanwood to Japan',1620,'17世纪初，暹罗向日本出口鹿皮和苏木，换回白银、刀剑、漆器和纸。鹿皮用于制作武具，苏木是红色染料。约1620年，暹罗对日本的贸易超过它与其他所有国家的贸易总和。1634年日本停发前往暹罗的朱印状，随后锁国，荷兰人接手了大部分暹日贸易。',[[1604,'1604–1635年约有56艘朱印船驶往暹罗'],[1620,'暹日贸易达到顶峰'],[1634,'日本停发前往暹罗的朱印状']],[['阿瑜陀耶日本村',14.33,100.58]],['jpth'],[105]],
+['锡：南部的财富','Tin',1827,'普吉（古称“他朗”）自古产锡，西方人争相垄断：荷兰东印度公司1643年与他朗太守签约，法国在1685年的条约中取得锡出口垄断权。18世纪起华人商人和矿工成为主力，1827年普吉镇建立后吸引了大批福建矿工，今天普吉老城的中葡式骑楼就是那个时代的遗产。',[[1643,'荷兰与他朗签订锡贸易条约'],[1685,'法暹条约给予法国锡出口垄断权'],[1718,'英国人汉密尔顿记载，普吉一带的太守职位多由华人买得'],[1827,'普吉镇建立，成为锡矿中心']],[['普吉',7.89,98.40],['拉廊',9.96,98.64]],['phk'],[114]],
+['大米：从自给到出口','Rice exports',1855,'17–18世纪中国对暹罗大米的需求已经很大。1855年《宝宁条约》后，大米成为最重要的出口品，湄南河三角洲被大规模开垦，直到1960年代都是全国稻米的中心；此后东北部的产量迅速上升。',[[1855,'《宝宁条约》打开大米出口'],[1890,'兰实运河开凿，扩大稻田'],[1953,'米税占政府收入的32%'],[2017,'大米出口创纪录的1163万吨']],[['湄南河三角洲',14.2,100.4]],['rice','bow'],[4]],
+['橡胶：从马来亚引进','Rubber',1890,'橡胶树原本只在英属马来亚种植。1890年起任董里府尹的华人许心美（拍耶叻沙达）把橡胶树引进泰国，还修路连接洛坤和博他仑。今天橡胶是泰国南部最重要的作物之一。',[[1890,'许心美出任董里府尹'],[1902,'出任普吉省区专员，直到1913年去世']],[['董里',7.56,99.61]],['ksb'],[],[]]
+];
+// ---- 6 同一件事，各国怎么说 ----
+const VIEWS=[
+['1767年阿瑜陀耶陷落','The fall of Ayutthaya, 1767',1767,[['泰国','国家的浩劫：四百年王都被焚毁，大批人口被掳。郑信在同年起兵复国，成为民族英雄，这段历史是泰国民族叙事的核心。'],['缅甸','贡榜王朝最辉煌的武功之一。缅甸方面最初的目标是切断暹罗对孟人叛军的支持；被掳到阿瓦的暹罗乐师和工匠，深刻影响了缅甸宫廷的音乐和艺术，他们的后裔称为“约达雅人”。'],['中国','几乎同时，清军在1765年起四次进攻缅甸。缅甸为了应付清军，从暹罗撤回军队，客观上给了郑信复国的机会。'],['今天的史学','有学者称这场战争为“合股远征”，目标是东南亚最富庶的港口；也有人认为攻灭阿瑜陀耶从长远看是缅甸的战略失误。']],[['阿瑜陀耶',14.35,100.57],['阿瓦',21.86,95.98]],['hsb','w65'],[208]],
+['昭阿努之战（1826–1828）','Anouvong\'s war, 1826–1828',1827,[['泰国','称为“昭阿努叛乱”（Kabot Chao Anu）。纪念的是平叛的将领，以及守护呵叻的女英雄素拉纳丽。维基百科指出，部分泰国英雄故事可能被夸大了。'],['老挝','昭阿努是争取独立的民族英雄。2010年万象建城450周年时，老挝政府修建了昭阿努公园和大型铜像。'],['长远影响','万象被毁，澜沧王国就此终结，老挝人被分隔在湄公河两岸。今天泰国伊森地区的老族人口远多于老挝本国。']],[['万象',17.97,102.61],['呵叻',14.97,102.10]],['anu','lr'],[112,3]],
+['柏威夏寺','Preah Vihear',1962,[['柬埔寨','依据1908年法国绘制的“附件一地图”，寺庙在柬埔寨境内。1962年国际法院以9比3判定寺庙属于柬埔寨，2013年又判定寺庙周边的土地也属于柬埔寨。2008年寺庙列入世界遗产。'],['泰国','依据1904年法暹条约的“分水岭原则”，寺庙大部分应在泰国一侧。1962年判决时有法官提出异议。2008年申遗在泰国国内引发强烈反对。'],['冲突','2008–2011年两国在附近多次交火，2025年再次爆发冲突，柬方称寺庙受到严重损毁，泰方称攻击的是寺内的军事目标。']],[['柏威夏寺',14.39,104.68]],['pvh']],
+['纳黎萱的象战','Naresuan\'s elephant duel, 1593',1593,[['泰国','纳黎萱与缅甸王储明耶速骑象单挑，一刀将其斩杀，这是泰国最著名的英雄故事之一。'],['缅甸','缅甸史料记载明耶速是中弹身亡，没有单挑的情节。'],['今天的史学','维基百科指出，正式的单挑只见于一部暹罗史料，历史学者认为带有传说色彩。']],[['农萨莱（素攀武里）',14.64,100.0]],['nar'],[206]]
+];
+// ---- 7 跟着历史去旅行 ----
+const TRIPS=[
+['素可泰与西萨查那莱（2–3天）','Sukhothai and Si Satchanalai',1292,'泰国第一个泰人王国的故都，素可泰历史公园和西萨查那莱都是世界遗产。',[['素可泰历史公园：大舍利寺的莲花苞塔、行走佛',17.02,99.70],['西萨查那莱：象围塔寺',17.42,99.79],['宋加洛古窑遗址',17.47,99.75]],'租自行车逛历史公园最方便；水灯节期间有灯光表演。'],
+['阿瑜陀耶一日游','Ayutthaya day trip',1600,'四百年王都的遗址，1991年列入世界遗产，从曼谷坐火车或船都能到。',[['帕西讪佩寺：三座钟形塔',14.356,100.558],['大舍利寺：树根中的佛头',14.357,100.567],['拉嘉布拉那寺：红砖巴朗塔',14.358,100.567],['日本村遗址',14.33,100.58]],'遗址里的佛头、佛像都是圣物，拍照时不要站得比佛头高，也不要摆不敬的姿势。'],
+['兰纳之路：清迈—南奔—清盛','Lanna: Chiang Mai, Lamphun, Chiang Saen',1296,'从哈里奔猜到兰纳，北部七百多年的历史一路看下来。',[['清迈古城与契迪龙寺',18.787,98.987],['素贴山双龙寺',18.80,98.92],['南奔：哈里奔猜寺',18.58,99.01],['清盛古城',20.27,100.08]],'上素贴山双龙寺要爬一段长长的那伽阶梯（也有缆车）；进佛殿要脱鞋。'],
+['伊森高棉石宫之路','Khmer temples of Isan',1100,'泰国东北部保存着最完整的高棉石宫，可以和柬埔寨吴哥对照着看。',[['披迈石宫',15.22,102.49],['帕侬荣石宫（死火山顶）',14.53,102.94],['孟淡石宫',14.50,102.98]],'石宫多在户外，日晒强烈，带好帽子和水；帕侬荣建在死火山顶上，要爬一段长台阶。'],
+['曼谷老城（拉达那哥欣岛）','Old Bangkok',1782,'1782年以来的王都核心，步行即可串起王宫、寺庙和运河。',[['大王宫与玉佛寺',13.751,100.492],['卧佛寺',13.746,100.493],['郑王庙（对岸）',13.744,100.489],['民主纪念碑',13.757,100.502]],'大王宫着装要求最严格：不穿无袖上衣、短裤和短裙。']
+];
+const ETIQ=['进入寺庙要穿过肩、过膝的衣服，进入佛殿前脱鞋。','不要用脚指向佛像或别人，坐下时把脚收在身后。','女性不要触碰僧人，也不要直接把东西递到僧人手中。','佛像和佛头都是圣物，不要攀爬、倚靠或摆出不敬的姿势拍照。','王室在泰国备受尊崇，谈论时要格外注意，法律对冒犯王室有严厉的规定。'];
+// ---- 8 历史泰语小词典：[词, 泰文, 罗马字, 中文含义, 例子] ----
+const DICT=[
+['Wat','วัด','wat','佛寺','Wat Arun 郑王庙；Wat Pho 卧佛寺'],['Mueang','เมือง','mueang','城、国、城邦，泛指有统治者的政治单位','Mueang Thai 泰国'],['Krung','กรุง','krung','京城','Krung Thep 曼谷（天使之城）'],['Chao Phraya','เจ้าพระยา','chao phraya','最高级的贵族爵衔；也是湄南河的泰文名','昭披耶却克里（拉玛一世即位前的爵衔）'],['Phraya','พระยา','phraya','次一级的贵族爵衔','帕耶达（郑信任达府太守时的称号）'],['Phra','พระ','phra','神圣的、尊贵的；也指僧人和佛像','Phra Buddha 佛；Phra Kaeo 玉佛'],['Chedi','เจดีย์','chedi','佛塔（梵语 caitya）','莲花苞塔、钟形塔'],['Prang','ปรางค์','prang','高棉式玉米棒形塔','郑王庙的大塔'],['Ubosot / Bot','อุโบสถ','ubosot','戒堂，举行剃度等仪式的主殿，四周立有结界石',''],['Wihan','วิหาร','wihan','供奉佛像、讲经的佛殿（梵语 vihara）',''],['Prasat','ปราสาท','prasat','宫殿、石宫（高棉式神庙）','Prasat Hin Phimai 披迈石宫'],['Wiang','เวียง','wiang','北部的有城墙的城','Wiang Kum Kam 文甘城'],['Chiang','เชียง','chiang','北部的城','Chiang Mai 清迈＝新城'],['Nakhon','นคร','nakhon','大城市（梵语 nagara）','Nakhon Pathom 佛统'],['Buri','บุรี','buri','城（梵语 puri）','Thonburi 吞武里'],['Khlong','คลอง','khlong','运河','曼谷的运河网'],['Mae Nam','แม่น้ำ','mae nam','河（字面意思是“水之母”）','Mae Nam Chao Phraya 湄南河'],['Doi','ดอย','doi','北部的山','Doi Suthep 素贴山'],['Ban','บ้าน','ban','家、村','Ban Chiang 班清'],['Sakdina','ศักดินา','sakdina','“田地的威望”，古代的等级数字',''],['Phrai','ไพร่','phrai','平民、须服徭役的自由民',''],['That','ทาส','that','奴隶',''],['Rattanakosin','รัตนโกสินทร์','rattanakosin','“因陀罗的宝石”，曼谷王都的正式名称','拉达那哥欣岛'],['Songkran','สงกรานต์','songkran','宋干，太阳进入白羊宫，即传统新年','']
+];
+var REPO='https://github.com/gaoloumen-dot/Thailand-history-learning-site';
+
+Object.assign(UI,{thBtn:['生活与文化','Life & culture','ชีวิตและวัฒนธรรม'],thTitle:['生活、艺术与信仰专题','Life, art and belief','ชีวิต ศิลปะ และความเชื่อ'],
+thIntro:['从节日、佛寺、普通人的生活到旅行路线，换个角度看泰国历史。点开任一专题，相关地点会标在地图上。','See Thai history through festivals, temples, everyday life and travel. Places for each topic appear on the map.','มองประวัติศาสตร์ไทยผ่านเทศกาล วัด ชีวิตคนธรรมดา และเส้นทางท่องเที่ยว สถานที่จะแสดงบนแผนที่'],
+thFest:['节庆与信仰','Festivals & beliefs','เทศกาลและความเชื่อ'],thFestD:['按月份看各地的节日和它们的来历','Festivals by month, with their origins','เทศกาลตามเดือนและที่มา'],
+thSty:['佛像与建筑怎么看','Reading Buddha images & temples','ดูพระพุทธรูปและสถาปัตยกรรม'],thStyD:['八种风格的认法，配手绘示意图','Eight styles with drawn diagrams','แปดรูปแบบพร้อมภาพวาดอย่างง่าย'],
+thFolk:['普通人的历史','Ordinary people','ประวัติศาสตร์คนธรรมดา'],thFolkD:['等级、徭役、奴隶、稻作、女性与迁徙','Ranks, corvée, slavery, rice, women, migration','ศักดินา ไพร่ ทาส ข้าว ผู้หญิง การกวาดต้อน'],
+thArts:['文学与表演','Literature & performance','วรรณกรรมและการแสดง'],thArtsD:['《拉玛坚》、孔剧、皮影戏、泰拳','Ramakien, khon, shadow play, Muay Thai','รามเกียรติ์ โขน หนังใหญ่ มวยไทย'],
+thTrade:['贸易与物产','Trade & goods','การค้าและสินค้า'],thTradeD:['瓷器、鹿皮、锡、大米、橡胶','Ceramics, deerskin, tin, rice, rubber','เครื่องสังคโลก หนังกวาง ดีบุก ข้าว ยาง'],
+thViews:['同一件事，各国怎么说','One event, many views','เรื่องเดียวกัน หลายมุมมอง'],thViewsD:['四件事在泰国、缅甸、老挝、柬埔寨的不同讲法','Four events seen from different countries','สี่เหตุการณ์จากมุมมองของแต่ละประเทศ'],thViewsP:['历史常因讲述者不同而不同。这里把各方说法并排放在一起。','History changes with the teller. Here the accounts sit side by side.','ประวัติศาสตร์เปลี่ยนไปตามผู้เล่า ที่นี่วางมุมมองต่าง ๆ ไว้เคียงกัน'],
+thTrips:['跟着历史去旅行','Travel through history','เที่ยวตามรอยประวัติศาสตร์'],thTripsD:['五条路线、看点和寺庙礼仪','Five routes, highlights and temple etiquette','ห้าเส้นทาง จุดเด่น และมารยาทในวัด'],
+thDict:['历史泰语小词典','Thai history glossary','อภิธานศัพท์ประวัติศาสตร์'],thDictD:['寺、城、爵衔等常见词','Common words: temple, city, titles','คำที่พบบ่อย: วัด เมือง ยศ'],thDictP:['地名和史书里反复出现的泰语词，附泰文、读音和意思。','Thai words that recur in place names and histories, with script, reading and meaning.','คำไทยที่พบบ่อยในชื่อสถานที่และพงศาวดาร'],thDictQ:['搜索词语','Search','ค้นหา'],
+thFix:['读者纠错','Report a mistake','แจ้งข้อผิดพลาด'],thFixD:['发现错误？在 GitHub 上告诉我们','Found an error? Tell us on GitHub','พบข้อผิดพลาด? แจ้งเราบน GitHub'],
+thFixP:['这张地图的内容主要依据维基百科和参考书目整理，难免有错。如果你发现年份、地点或说法有误，欢迎在 GitHub 上提交一条“问题”（需要 GitHub 账号），最好附上出处。每张卡片底部也有“这张卡片有错？”的链接，会自动带上卡片标题和当前年份。','The content is compiled mainly from Wikipedia and the reference list, so mistakes are possible. If a date, place or claim is wrong, please open an issue on GitHub (account needed), ideally with a source. Every card also has a link that fills in the card title and year.','เนื้อหารวบรวมจากวิกิพีเดียและรายการอ้างอิงเป็นหลัก อาจมีข้อผิดพลาด หากพบโปรดแจ้งใน GitHub (ต้องมีบัญชี) พร้อมแหล่งอ้างอิง'],
+thFixGo:['提交纠错','Report on GitHub','แจ้งใน GitHub'],thFixAll:['看看别人提的','See all reports','ดูรายการทั้งหมด'],thFixL:['这张卡片有错？告诉我们','Spot a mistake on this card?','การ์ดนี้มีข้อผิดพลาด?'],thFixT:['纠错','Correction','แก้ไข'],
+thFixB:['卡片：{t}\n地图年份：{y}\n\n哪里有误：\n\n正确的说法：\n\n出处（书名、网页链接等）：\n','Card: {t}\nMap year: {y}\n\nWhat is wrong:\n\nWhat it should say:\n\nSource (book, link):\n','การ์ด: {t}\nปี: {y}\n\nผิดตรงไหน:\n\nที่ถูกต้อง:\n\nแหล่งอ้างอิง:\n'],
+thHubB:['全部专题','All topics','หัวข้อทั้งหมด'],thBack:['返回','Back','กลับ'],thPeople:['相关人物','People','บุคคลที่เกี่ยวข้อง'],thRel:['文化与语言里的相关条目','In the culture layer','ในชั้นวัฒนธรรม'],
+thFestT:['一年里的节日','Festivals through the year','เทศกาลตลอดปี'],thFestP:['选一个月份，只看那个月的节日；地图上的编号对应下面的节日。','Pick a month to filter; numbers on the map match the list.','เลือกเดือน ตัวเลขบนแผนที่ตรงกับรายการ'],thAll:['全年','All year','ทั้งปี'],thNone:['这个月没有收录的大型节日。','No major festival listed for this month.','ไม่มีเทศกาลใหญ่ในเดือนนี้'],
+thWhen:['什么时候','When','เมื่อไร'],thOrig:['来历','Origins','ที่มา'],thDiff:['各地怎么过','Regional customs','ประเพณีแต่ละถิ่น'],
+thStyT:['佛像与建筑：八种风格怎么认','Eight styles of Buddha images and temples','แปดรูปแบบของพระพุทธรูปและสถาปัตยกรรม'],thStyP:['按大致年代排列。缩略图是手绘的塔形示意图。','Ordered roughly by date. Thumbnails are drawn tower outlines.','เรียงตามยุค ภาพเล็กเป็นภาพวาดรูปทรงเจดีย์'],
+thSchem:['示意图为手绘简化轮廓，只表达基本形状，不是按实物比例绘制。','Diagrams are simplified hand-drawn outlines, not to scale.','ภาพเป็นโครงร่างอย่างง่าย ไม่ได้ตามสัดส่วนจริง'],thBud:['佛像','Buddha images','พระพุทธรูป'],thArch:['建筑','Architecture','สถาปัตยกรรม'],thSites:['去哪里看','Where to see it','ดูได้ที่'],
+thEtiq:['参观寺庙的礼仪','Temple etiquette','มารยาทในวัด'],thTip:['小贴士','Tip','เคล็ดลับ']});
+Object.assign(TR,{'宋干节（泼水节）':['Songkran','สงกรานต์'],'火箭节（Bun Bang Fai）':['Rocket Festival (Bun Bang Fai)','บุญบั้งไฟ'],'鬼面节（Phi Ta Khon）':['Phi Ta Khon','ผีตาโขน'],'乌汶蜡烛节':['Ubon Candle Festival','แห่เทียนพรรษาอุบลฯ'],'九皇斋节（素食节）':['Nine Emperor Gods (Vegetarian) Festival','เทศกาลกินเจ'],'拖佛节（Chak Phra）':['Chak Phra','ประเพณีชักพระ'],'水灯节与天灯节（Yi Peng）':['Loy Krathong and Yi Peng','ลอยกระทงและยี่เป็ง'],
+'堕罗钵底风格':['Dvaravati','ศิลปะทวารวดี'],'室利佛逝风格（南部）':['Srivijaya (south)','ศิลปะศรีวิชัย'],'华富里（高棉）风格':['Lopburi (Khmer)','ศิลปะลพบุรี'],'素可泰风格':['Sukhothai','ศิลปะสุโขทัย'],'兰纳（清盛）风格':['Lanna (Chiang Saen)','ศิลปะล้านนา'],'乌通风格':['U Thong','ศิลปะอู่ทอง'],'阿瑜陀耶风格':['Ayutthaya','ศิลปะอยุธยา'],'曼谷（拉达那哥欣）风格':['Rattanakosin','ศิลปะรัตนโกสินทร์'],
+'萨克迪纳：人人有个“数字”':['Sakdina: everyone had a number','ศักดินา'],'派（Phrai）：一年要为国家干半年活':['Phrai: half a year of service','ไพร่'],'奴隶（That）：从战俘到债务':['Slavery: from captives to debt','ทาส'],'稻作与水上生活':['Rice and life on the water','ข้าวและชีวิตริมน้ำ'],'女性：市场的主人':['Women: masters of the market','ผู้หญิง: เจ้าของตลาด'],'被迁徙的人们':['People moved by war','การกวาดต้อนผู้คน'],
+'《拉玛坚》：泰国版《罗摩衍那》':['Ramakien: the Thai Ramayana','รามเกียรติ์'],'孔剧：戴面具的舞剧':['Khon: masked dance drama','โขน'],'皮影戏：大皮影与南部小皮影':['Nang yai and nang talung','หนังใหญ่และหนังตะลุง'],'泰拳：从战场到擂台':['Muay Thai: from battlefield to ring','มวยไทย'],
+'宋加洛瓷器':['Sangkhalok ceramics','เครื่องสังคโลก'],'鹿皮与苏木：卖到日本':['Deerskins and sappanwood to Japan','หนังกวางและไม้ฝางสู่ญี่ปุ่น'],'锡：南部的财富':['Tin: wealth of the south','ดีบุก'],'大米：从自给到出口':['Rice exports','การส่งออกข้าว'],'橡胶：从马来亚引进':['Rubber from Malaya','ยางพารา'],
+'1767年阿瑜陀耶陷落':['The fall of Ayutthaya, 1767','การเสียกรุงศรีอยุธยา 2310'],'昭阿努之战（1826–1828）':["Anouvong's war, 1826–1828",'สงครามเจ้าอนุวงศ์'],'柏威夏寺':['Preah Vihear','ปราสาทพระวิหาร'],'纳黎萱的象战':["Naresuan's elephant duel, 1593",'ยุทธหัตถี'],
+'素可泰与西萨查那莱（2–3天）':['Sukhothai and Si Satchanalai (2–3 days)','สุโขทัยและศรีสัชนาลัย'],'阿瑜陀耶一日游':['Ayutthaya day trip','อยุธยาหนึ่งวัน'],'兰纳之路：清迈—南奔—清盛':['Lanna: Chiang Mai, Lamphun, Chiang Saen','ล้านนา: เชียงใหม่ ลำพูน เชียงแสน'],'伊森高棉石宫之路':['Khmer temples of Isan','ปราสาทหินอีสาน'],'曼谷老城（拉达那哥欣岛）':['Old Bangkok (Rattanakosin Island)','เกาะรัตนโกสินทร์']});
+
+// ---- 专题：界面与地图图层 ----
+var thOpen=null,gTh=root.append('g').attr('id','thlayer');
+const TH_SEC=[['fest','thFest','thFestD'],['sty','thSty','thStyD'],['folk','thFolk','thFolkD'],['arts','thArts','thArtsD'],['trade','thTrade','thTradeD'],['views','thViews','thViewsD'],['trips','thTrips','thTripsD'],['dict','thDict','thDictD'],['fix','thFix','thFixD']];
+const TH_G={folk:['fo',FOLK],arts:['ar',ARTS],trade:['tr',TRADE]};
+const MON=[['1月','Jan','ม.ค.'],['2月','Feb','ก.พ.'],['3月','Mar','มี.ค.'],['4月','Apr','เม.ย.'],['5月','May','พ.ค.'],['6月','Jun','มิ.ย.'],['7月','Jul','ก.ค.'],['8月','Aug','ส.ค.'],['9月','Sep','ก.ย.'],['10月','Oct','ต.ค.'],['11月','Nov','พ.ย.'],['12月','Dec','ธ.ค.']];
+function eraL(t){t=t.trim();if(LANG==='zh')return t;if(t.includes('年至今'))return t.replace('年至今',LANG==='en'?'–present':'–ปัจจุบัน');const r=t.replace('世纪','');return LANG==='en'?r.replace(/\d+/g,m=>m+(/^1[123]$/.test(m)?'th':['th','st','nd','rd'][m%10]||'th'))+' c.':'คริสต์ศตวรรษที่ '+r}
+function monL(m){return MON[m-1][LI[LANG]]}
+function thClear(){gTh.selectAll('*').remove()}
+// pts: [[名,纬,经,编号]]
+function drawTh(pts,fit){thClear();const s=1/k,ok=pts.filter(p=>p[1]!=null);
+ const g=gTh.selectAll('g').data(ok).join('g').attr('class','thm').attr('transform',d=>{const p=proj([d[2],d[1]]);return`translate(${p[0]},${p[1]})`});
+ g.append('circle').attr('r',9*s);g.append('text').attr('class','thn').attr('dy',3.5*s).style('font-size',10*s+'px').text(d=>d[3]);
+ g.append('text').attr('class','thl').attr('x',12*s).attr('dy',4*s).style('font-size',12*s+'px').style('stroke-width',3*s).text(d=>T(d[0]));
+ if(fit&&ok.length)thFit(ok)}
+function scaleTh(){const s=1/k;gTh.selectAll('circle').attr('r',9*s);gTh.selectAll('text.thn').attr('dy',3.5*s).style('font-size',10*s+'px');gTh.selectAll('text.thl').attr('x',12*s).attr('dy',4*s).style('font-size',12*s+'px').style('stroke-width',3*s)}
+function thFit(ok){const pts=ok.map(d=>proj([d[2],d[1]])),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),b=[[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],w=$('mapwrap').getBoundingClientRect();
+ const s=Math.max(1,Math.min(ok.length>1?5:3,.8/Math.max((b[1][0]-b[0][0]+1)/w.width,(b[1][1]-b[0][1]+1)/w.height)));
+ svg.transition().duration(650).call(zoom.transform,d3.zoomIdentity.translate(w.width/2,w.height*(mob.matches?.3:.5)).scale(mob.matches?Math.max(1,s*.7):s).translate(-(b[0][0]+b[1][0])/2,-(b[0][1]+b[1][1])/2))}
+function thPrep(code){endTrip();if(typeof endQuiz==='function')endQuiz();sel=null;cityOpen=null;thOpen=code}
+function thBack(sec){return `<div class="row"><button data-th="${sec}">← ${U(sec==='hub'?'thHubB':'thBack')}</button>${sec!=='hub'?`<button data-th="hub">${U('thHubB')}</button>`:''}</div>`}
+function thHead(code,sec){return `<i hidden data-thopen="${code}"></i><small>${U('thBtn')}${sec?' · '+U(TH_SEC.find(x=>x[0]===sec)[1]):''}</small>`}
+function persBtns(ids){return ids&&ids.length?`<p class="ci2">${U('thPeople')}</p><div class="row">${ids.map(n=>{const p=PERS(n);return p?`<button ${n>100?`data-fig="${n}"`:`data-king="${n}"`}>${esc(T(p[1]))}</button>`:''}).join('')}</div>`:''}
+function culBtns(ts){if(!ts||!ts.length)return'';const b=ts.map(t=>{const i=CUL.findIndex(c=>c[4]===t);return i<0?'':`<button data-thcul="${i}">${esc(T(t))}</button>`}).join('');return b?`<p class="ci2">${U('thRel')}</p><div class="row">${b}</div>`:''}
+function thShow(code){code=code||'hub';const [a,b]=code.split(':'),i=+b;
+ if(a==='hub')return thHub();if(a==='fest')return festList(+b||0);if(a==='fe')return festOne(i);if(a==='sty')return styList();if(a==='st')return styOne(i);
+ if(TH_G[a])return topicList(a);const g=Object.keys(TH_G).find(x=>TH_G[x][0]===a);if(g)return topicOne(g,i);
+ if(a==='views')return viewList();if(a==='vw')return viewOne(i);if(a==='trips')return tripList();if(a==='tp')return tripOne(i);if(a==='dict')return dictCard();if(a==='fix')return fixCard();thHub()}
+function thHub(){thPrep('hub');thClear();
+ card(`${thHead('hub')}<b>${U('thTitle')}</b><p style="font-size:14px;color:var(--mute)">${U('thIntro')}</p><div class="plist th2">${TH_SEC.map((x,j)=>`<button data-th="${x[0]}"><span class="thi">${j+1}</span>${U(x[1])}<small>${U(x[2])}</small></button>`).join('')}</div>`)}
+// 1 节庆
+function festList(m){thPrep('fest:'+m);const fs=FEST.map((f,j)=>[f,j]).filter(([f])=>!m||f[2].includes(m));
+ drawTh(fs.flatMap(([f,j])=>f[4].map(p=>[p[0],p[1],p[2],j+1])),0);
+ card(`${thHead('fest:'+m,'fest')}<b>${U('thFestT')}</b><p style="font-size:14px;color:var(--mute)">${U('thFestP')}</p><div class="mon"><button data-th="fest:0" class="${m?'':'on'}">${U('thAll')}</button>${MON.map((x,j)=>`<button data-th="fest:${j+1}" class="${m===j+1?'on':''}${FEST.some(f=>f[2].includes(j+1))?'':' dim'}">${monL(j+1)}</button>`).join('')}</div>${fs.length?`<div class="plist">${fs.map(([f,j])=>`<button data-th="fe:${j}"><span class="thi">${j+1}</span>${esc(T(f[0]))}<small>${f[2].map(monL).join(' – ')} · ${esc(f[4].map(p=>T(p[0])).join('、'))}</small></button>`).join('')}</div>`:`<p>${U('thNone')}</p>`}${thBack('hub')}`)}
+function festOne(i){const f=FEST[i];if(!f)return festList(0);thPrep('fe:'+i);drawTh(f[4].map(p=>[p[0],p[1],p[2],i+1]),1);
+ card(`${thHead('fe:'+i,'fest')}<b>${esc(T(f[0]))}</b>${fbTag()}<p><span class="ci">${U('thWhen')}</span>${esc(f[3])}</p><p><span class="ci">${U('thOrig')}</span>${esc(f[5])}</p><p><span class="ci">${U('thDiff')}</span>${esc(f[6])}</p>${srcHtml([f[7]])}${thBack('fest:0')}`)}
+// 2 艺术风格：手绘示意图（不是实物照片）
+function stySvg(t,h){h=h||64;const P={
+ wheel:'<rect x="27" y="52" width="6" height="22"/><rect x="18" y="72" width="24" height="5"/><circle cx="30" cy="30" r="20" fill="none" stroke-width="3"/><circle cx="30" cy="30" r="4"/>'+[0,30,60,90,120,150].map(a=>`<line x1="${30+20*Math.cos(a*Math.PI/180)}" y1="${30+20*Math.sin(a*Math.PI/180)}" x2="${30-20*Math.cos(a*Math.PI/180)}" y2="${30-20*Math.sin(a*Math.PI/180)}" stroke-width="2"/>`).join(''),
+ tier:'<rect x="8" y="64" width="44" height="12"/><rect x="13" y="50" width="34" height="14"/><rect x="18" y="38" width="24" height="12"/><rect x="22" y="28" width="16" height="10"/><rect x="25" y="20" width="10" height="8"/><path d="M27 20 L30 4 L33 20Z"/>',
+ prang:'<rect x="8" y="66" width="44" height="10"/><rect x="14" y="58" width="32" height="8"/><path d="M17 58 L17 34 Q17 12 30 6 Q43 12 43 34 L43 58Z"/><g fill="none" stroke="#fff" stroke-width="1.4"><path d="M18 48 H42 M18 38 H42 M19 28 H41 M22 19 H38"/></g><path d="M29 6 L30 0 L31 6Z"/>',
+ lotus:'<rect x="6" y="68" width="48" height="8"/><rect x="12" y="60" width="36" height="8"/><rect x="18" y="52" width="24" height="8"/><rect x="25" y="30" width="10" height="22"/><path d="M30 8 Q42 20 36 30 H24 Q18 20 30 8Z"/><path d="M29 8 L30 0 L31 8Z"/>',
+ bellH:'<rect x="6" y="56" width="48" height="20"/><rect x="11" y="48" width="38" height="8"/><path d="M14 48 Q16 26 30 22 Q44 26 46 48Z"/><rect x="25" y="16" width="10" height="6"/><path d="M27 16 L30 0 L33 16Z"/>',
+ oct:'<rect x="8" y="66" width="44" height="10"/><path d="M12 66 L15 54 H45 L48 66Z"/><path d="M16 54 L19 44 H41 L44 54Z"/><path d="M20 44 Q22 30 30 28 Q38 30 40 44Z"/><path d="M27 28 L30 4 L33 28Z"/><g fill="none" stroke="#fff" stroke-width="1"><path d="M22 66 L23 54 M38 66 L37 54 M30 66 V54"/></g>',
+ prangB:'<path d="M4 76 H56 V66 H48 V60 H12 V66 H4Z"/><rect x="25" y="52" width="10" height="24" fill="#fff" opacity=".35"/><rect x="15" y="52" width="30" height="8"/><path d="M18 52 L18 32 Q18 12 30 6 Q42 12 42 32 L42 52Z"/><g fill="none" stroke="#fff" stroke-width="1.4"><path d="M19 42 H41 M19 32 H41 M21 22 H39"/></g><path d="M29 6 L30 0 L31 6Z"/>',
+ slim:'<rect x="10" y="68" width="40" height="8"/><rect x="15" y="60" width="30" height="8"/><path d="M21 60 L21 30 Q21 10 30 4 Q39 10 39 30 L39 60Z"/><g fill="none" stroke="#fff" stroke-width="1.2"><path d="M21 52 H39 M21 44 H39 M21 36 H39 M22 28 H38 M24 20 H36 M26 13 H34"/></g><g fill="#fff"><circle cx="26" cy="48" r="1.2"/><circle cx="34" cy="48" r="1.2"/><circle cx="30" cy="40" r="1.2"/></g><path d="M29.3 4 L30 -4 L30.7 4Z"/>'};
+ return `<svg class="stsvg" viewBox="0 -4 60 82" width="${h*60/82|0}" height="${h}" aria-hidden="true"><g fill="currentColor" stroke="currentColor">${P[t]||''}</g></svg>`}
+function styList(){thPrep('sty');thClear();
+ card(`${thHead('sty','sty')}<b>${U('thStyT')}</b><p style="font-size:14px;color:var(--mute)">${U('thStyP')}</p><div class="plist sty">${STY.map((s,j)=>`<button data-th="st:${j}">${stySvg(s[6],46)}<span>${esc(T(s[0]))}<small>${esc(eraL(s[2]))}</small></span></button>`).join('')}</div><p class="src">${U('thSchem')}</p>${srcHtml(['tart','prg'])}${thBack('hub')}`)}
+function styOne(i){const s=STY[i];if(!s)return styList();thPrep('st:'+i);drawTh(s[7].map(p=>[p[0],p[1],p[2],i+1]),1);
+ card(`${thHead('st:'+i,'sty')}<b>${esc(T(s[0]))}<small style="display:inline;margin-left:8px;color:var(--mute)">${esc(eraL(s[2]))}</small></b>${fbTag()}<div class="stbig">${stySvg(s[6],120)}<p>${esc(s[8])}</p></div><p><span class="ci">${U('thBud')}</span>${esc(s[4])}</p><p><span class="ci">${U('thArch')}</span>${esc(s[5])}</p><p><span class="ci">${U('thSites')}</span>${esc(s[7].map(p=>p[0]).join('、'))}</p><div class="row"><button data-tgy="${s[3][0]}">${U('goY',{y:fyL(s[3][0])})}</button></div><p class="src">${U('thSchem')}</p>${srcHtml(['tart','prg'])}${thBack('sty')}`)}
+// 3–5 通用专题
+function topicList(g){const [p,L]=TH_G[g];thPrep(g);thClear();const sec=TH_SEC.find(x=>x[0]===g);
+ card(`${thHead(g,g)}<b>${U(sec[1])}</b><p style="font-size:14px;color:var(--mute)">${U(sec[2])}</p><div class="plist">${L.map((t,j)=>`<button data-th="${p}:${j}">${esc(T(t[0]))}<small>${esc(t[5].map(x=>T(x[0])).join('、'))}</small></button>`).join('')}</div>${thBack('hub')}`)}
+function topicOne(g,i){const [p,L]=TH_G[g],t=L[i];if(!t)return topicList(g);thPrep(p+':'+i);drawTh(t[5].map((x,j)=>[x[0],x[1],x[2],j+1]),1);
+ card(`${thHead(p+':'+i,g)}<b>${esc(T(t[0]))}</b>${fbTag()}<p>${esc(t[3])}</p><ul class="thtl">${t[4].map(x=>`<li>${x[0]!=null?`<button data-tgy="${x[0]}">${fyL(x[0])}</button>`:'<span>·</span>'}${esc(x[1])}</li>`).join('')}</ul>${persBtns(t[7])}${culBtns(t[8])}${srcHtml(t[6])}${thBack(g)}`)}
+// 6 多方视角
+function viewList(){thPrep('views');thClear();
+ card(`${thHead('views','views')}<b>${U('thViews')}</b><p style="font-size:14px;color:var(--mute)">${U('thViewsP')}</p><div class="plist">${VIEWS.map((v,j)=>`<button data-th="vw:${j}">${esc(T(v[0]))}<small>${esc(v[3].map(x=>x[0]).join(' / '))}</small></button>`).join('')}</div>${thBack('hub')}`)}
+function viewOne(i){const v=VIEWS[i];if(!v)return viewList();thPrep('vw:'+i);drawTh(v[4].map((x,j)=>[x[0],x[1],x[2],j+1]),1);
+ card(`${thHead('vw:'+i,'views')}<b>${esc(T(v[0]))}</b>${fbTag()}${v[3].map(x=>`<div class="pov"><span>${esc(x[0])}</span><p>${esc(x[1])}</p></div>`).join('')}<div class="row"><button data-tgy="${v[2]}">${U('goY',{y:fyL(v[2])})}</button></div>${persBtns(v[6])}${srcHtml(v[5])}${thBack('views')}`)}
+// 7 旅行路线
+function tripList(){thPrep('trips');drawTh(TRIPS.map((t,j)=>[t[0].replace(/（.*/,''),t[4][0][1],t[4][0][2],j+1]),0);
+ card(`${thHead('trips','trips')}<b>${U('thTrips')}</b><div class="plist">${TRIPS.map((t,j)=>`<button data-th="tp:${j}"><span class="thi">${j+1}</span>${esc(T(t[0]))}<small>${esc(t[3])}</small></button>`).join('')}</div><p class="ci2">${U('thEtiq')}</p><ul class="thtl">${ETIQ.map(x=>`<li><span>·</span>${esc(x)}</li>`).join('')}</ul>${fbTag()}${thBack('hub')}`)}
+function tripOne(i){const t=TRIPS[i];if(!t)return tripList();thPrep('tp:'+i);drawTh(t[4].map((x,j)=>[x[0].replace(/：.*/,''),x[1],x[2],j+1]),1);
+ card(`${thHead('tp:'+i,'trips')}<b>${esc(T(t[0]))}</b>${fbTag()}<p>${esc(t[3])}</p><ol class="thst">${t[4].map(x=>`<li>${esc(x[0])}</li>`).join('')}</ol><p><span class="ci">${U('thTip')}</span>${esc(t[5])}</p><div class="row"><button data-tgy="${t[2]}">${U('goY',{y:fyL(t[2])})}</button></div>${thBack('trips')}`)}
+// 8 小词典
+function dictCard(){thPrep('dict');thClear();
+ card(`${thHead('dict','dict')}<b>${U('thDict')}</b><p style="font-size:14px;color:var(--mute)">${U('thDictP')}</p><input id="dq" type="search" placeholder="${U('thDictQ')}" aria-label="${U('thDictQ')}"><table class="dict"><tbody>${DICT.map(d=>`<tr data-dk="${esc((d.join(' ')).toLowerCase())}"><td><b lang="th">${d[1]}</b><span>${esc(d[0])}</span></td><td>${esc(d[3])}${d[4]?`<small>${esc(d[4])}</small>`:''}</td></tr>`).join('')}</tbody></table>${fbTag()}${thBack('hub')}`);
+ const q=$('dq');if(q)q.oninput=()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll('table.dict tr').forEach(r=>r.hidden=v&&!r.dataset.dk.includes(v))}}
+// 9 纠错
+function fixUrl(t){const y=typeof year!=='undefined'?year:'';return REPO+'/issues/new?title='+encodeURIComponent(U('thFixT')+(t?'：'+t:''))+'&body='+encodeURIComponent(U('thFixB',{t:t||'',y:y<0?'BC '+(-y):y}))}
+function fixLink(c){if(c.querySelector('[data-qz],[data-thnofix]'))return'';const b=c.querySelector('b');const t=b?b.textContent.trim().slice(0,60):'';return `<p class="fixl"><a href="${fixUrl(t)}" target="_blank" rel="noopener">${U('thFixL')}</a></p>`}
+function fixCard(){thPrep('fix');thClear();
+ card(`${thHead('fix','fix')}<b>${U('thFix')}</b><p>${U('thFixP')}</p><div class="row"><a class="btnl" href="${fixUrl('')}" target="_blank" rel="noopener">${U('thFixGo')}</a><a class="btnl" href="${REPO}/issues" target="_blank" rel="noopener">${U('thFixAll')}</a></div><i hidden data-thnofix></i>${thBack('hub')}`)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-th]');if(a){thShow(a.dataset.th);return}
+ const y=e.target.closest('[data-tgy]');if(y){jump(+y.dataset.tgy);return}
+ const cu=e.target.closest('[data-thcul]');if(cu){if($('tCul')&&!$('tCul').checked){$('tCul').checked=true;$('tCul').dispatchEvent(new Event('change'))}showCul(+cu.dataset.thcul)}});
+$('bTheme').onclick=()=>thHub();
+function THKB(add){FEST.forEach(f=>add(`节庆·${f[0]}（${f[3]}）：${f[5]}${f[6]}`,null,[f[4][0][2],f[4][0][1]],f[4][0][0],'节庆'));
+ STY.forEach(s=>add(`艺术风格·${s[0]}（${s[2].trim()}）：佛像——${s[4]}建筑——${s[5]}`,s[3][0],[s[7][0][2],s[7][0][1]],s[7][0][0],'艺术'));
+ [...FOLK,...ARTS,...TRADE].forEach(t=>add(`${t[0]}：${t[3]}${t[4].map(x=>(x[0]!=null?x[0]+'年':'')+x[1]).join('；')}`,t[2],[t[5][0][2],t[5][0][1]],t[5][0][0],'专题'));
+ VIEWS.forEach(v=>add(`${v[0]}，各方说法：${v[3].map(x=>x[0]+'——'+x[1]).join('')}`,v[2],[v[4][0][2],v[4][0][1]],v[4][0][0],'视角'));
+ TRIPS.forEach(t=>add(`旅行路线·${t[0]}：${t[3]}站点：${t[4].map(x=>x[0]).join('、')}。${t[5]}`,null,[t[4][0][2],t[4][0][1]],t[4][0][0],'旅行'));
+ add('寺庙参观礼仪：'+ETIQ.join(''),null,null,null,'旅行');
+ DICT.forEach(d=>add(`泰语词 ${d[0]}（${d[1]}，读作 ${d[2]}）：${d[3]}${d[4]?'。例：'+d[4]:''}`,null,null,null,'词典'))}
+
 // 语言切换
 function applyStatic(){document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;
  document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=U(el.dataset.i)});
@@ -1525,7 +1720,8 @@ function setLang(l){if(l===LANG)return;LANG=l;try{localStorage.setItem('thmap-la
  const co=$('card').classList.contains('on')&&$('card').querySelector('[data-culopen]');
  const ko=$('card').classList.contains('on')&&$('card').querySelector('[data-kopen]');
  const cmo=$('card').classList.contains('on')&&$('card').querySelector('[data-capm]'),lpo=$('card').classList.contains('on')&&$('card').querySelector('[data-lpopen]');
- if(cmo)capMove(+cmo.dataset.capm);else if(lpo)learnPath();else if(ko){let [n,j]=ko.dataset.kopen.split(':');const jj=j==null||+j<0?null:+j;if(n[0]==='f'){n=n.slice(1);+n?showFig(n,jj):figList()}else +n?showKing(n,jj):kingList()}else if(co){const [t,v]=co.dataset.culopen.split(':');t==='c'?showCul(+v):t==='r'?showRegion(v):culTimeline()}else if(tour)tourStep(tour.i);else if(cityOpen)showCity(cityOpen);else if(sel&&sel[0]==='e')showEv(sel[1]);else if(sel&&sel[0]==='h')showHer(sel[1]);else if(rSel)showRoute(rSel);else if(placeOpen!=null)showPlace(placeOpen);else if($('card').classList.contains('on')&&!quiz&&!trip)closeCard()}
+ const tho=$('card').classList.contains('on')&&$('card').querySelector('[data-thopen]');
+ if(tho)thShow(tho.dataset.thopen);else if(cmo)capMove(+cmo.dataset.capm);else if(lpo)learnPath();else if(ko){let [n,j]=ko.dataset.kopen.split(':');const jj=j==null||+j<0?null:+j;if(n[0]==='f'){n=n.slice(1);+n?showFig(n,jj):figList()}else +n?showKing(n,jj):kingList()}else if(co){const [t,v]=co.dataset.culopen.split(':');t==='c'?showCul(+v):t==='r'?showRegion(v):culTimeline()}else if(tour)tourStep(tour.i);else if(cityOpen)showCity(cityOpen);else if(sel&&sel[0]==='e')showEv(sel[1]);else if(sel&&sel[0]==='h')showHer(sel[1]);else if(rSel)showRoute(rSel);else if(placeOpen!=null)showPlace(placeOpen);else if($('card').classList.contains('on')&&!quiz&&!trip)closeCard()}
 $('lang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)setLang(b.dataset.l)});
 applyStatic();
 
